@@ -5,14 +5,14 @@ import { CameraPortrait } from "@/components/ui/CameraPortrait";
 import { GlowBlobs } from "@/components/ui/GlowBlobs";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { about, education } from "@/data/about";
-import { videos } from "@/data/profile";
+import { profile } from "@/data/profile";
 import { fadeUp, maskReveal, stagger } from "@/lib/motion";
 
 const inView = { once: true, margin: "-100px" } as const;
 
 export function About() {
   const stats = [
-    { value: String(videos.length).padStart(2, "0"), label: "Video productions" },
+    { value: profile.productions, label: "Video productions" },
     { value: "2018", label: "Freelancing since" },
     { value: "BSIT", label: "Software Development" },
   ];

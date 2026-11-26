@@ -52,8 +52,8 @@ export function Videos() {
             </span>
           </motion.h2>
           <p className="max-w-sm text-muted">
-            {videos.length} productions — films, institutional reports, promos and infomercials. Directed, shot and
-            edited.
+            {profile.productions} productions — films, institutional reports, promos and infomercials. Directed, shot and
+            edited. Here are {videos.length} of them.
           </p>
         </div>
 

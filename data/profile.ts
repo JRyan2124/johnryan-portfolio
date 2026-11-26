@@ -12,6 +12,8 @@ export const profile = {
   // scripts/robot-layer.mjs from assets-src/robot-source.png if either image changes.
   portraitRobot: "/portrait-robot.webp",
   youtubeChannel: "https://www.youtube.com/@filmsbyayan",
+  // Total videos produced — more than the ones listed on the site.
+  productions: "30+",
 };
 
 // Cycles in the hero's rolling text.

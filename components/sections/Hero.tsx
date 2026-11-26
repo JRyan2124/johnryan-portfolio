@@ -131,20 +131,31 @@ export function Hero() {
         </motion.div>
       </motion.div>
 
-      {/* Name sits behind the portrait — the head splits JOHN and RYAN */}
+      {/* Name — desktop: behind the portrait, the body splits JOHN and RYAN.
+          Phones: a big stacked block at the bottom, in front of the chest
+          (JOHN solid fading down, RYAN. as an emerald neon outline, offset right). */}
       <motion.h1
         style={{ y: nameY }}
-        className="pointer-events-none absolute inset-x-0 top-[21%] z-20 flex select-none items-center justify-center gap-[27vw] font-display uppercase leading-[0.82] md:top-auto md:bottom-[16%] md:gap-[21vw]"
+        className="pointer-events-none absolute inset-x-0 bottom-[29%] z-[36] flex select-none flex-col items-start px-5 font-display uppercase leading-[0.8] md:bottom-[16%] md:z-20 md:flex-row md:items-center md:justify-center md:gap-[21vw] md:px-0 md:leading-[0.82]"
         initial="hidden"
         animate={ready ? "show" : "hidden"}
         variants={stagger(0.12, 0.2)}
         aria-label={profile.name}
       >
-        {[first, last].map((word) => (
-          <span key={word} className="pointer-events-auto overflow-hidden pb-[0.04em]">
+        {[first, last].map((word, i) => (
+          <span
+            key={word}
+            className={`pointer-events-auto overflow-hidden pb-[0.04em] ${i === 1 ? "self-end max-md:-mt-[0.06em]" : ""} md:self-auto`}
+          >
             <motion.span
               variants={maskReveal}
-              className="relative block text-[14vw] md:text-[clamp(6rem,17vw,20rem)]"
+              className={`relative block text-[min(24vw,6.5rem)] md:text-[clamp(6rem,17vw,20rem)] ${
+                i === 0
+                  ? // Phones: solid name fading downward
+                    "max-md:bg-gradient-to-b max-md:from-text max-md:to-text/70 max-md:bg-clip-text max-md:text-transparent max-md:[-webkit-text-stroke:1.5px_rgba(6,16,18,0.85)] max-md:[filter:drop-shadow(0_3px_10px_rgba(0,0,0,0.85))]"
+                  : // Phones: emerald neon outline
+                    "max-md:text-transparent max-md:[-webkit-text-stroke:1.5px_var(--accent)] max-md:[filter:drop-shadow(0_0_10px_rgba(29,162,126,0.55))]"
+              }`}
             >
               <NeonWireWord word={word} />
               {word === last && <span className="text-accent">.</span>}
@@ -208,10 +219,6 @@ export function Hero() {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-40 mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-8 sm:px-6 md:flex-row md:items-end md:justify-between md:pb-12 lg:px-8 [&>*]:pointer-events-auto"
       >
         <motion.div variants={fadeUp} className="max-w-sm">
-          <p className="mb-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted md:text-[11px] md:tracking-[0.25em]">
-            <span className="size-1.5 rounded-full bg-accent" />
-            {profile.headline} / {profile.location}
-          </p>
           <p className="font-serif text-3xl leading-tight md:text-4xl">
             <span className="block italic text-muted sm:inline">I am a </span>
             <RollingText words={roles} className="text-text" />
