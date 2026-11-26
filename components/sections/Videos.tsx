@@ -137,7 +137,7 @@ function FeaturedVideo({ video, onPlay }: { video: Video; onPlay: () => void }) 
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const imgY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-8%", "8%"]);
+  const imgY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-4%", "4%"]);
 
   return (
     <motion.div
@@ -152,29 +152,32 @@ function FeaturedVideo({ video, onPlay }: { video: Video; onPlay: () => void }) 
         onClick={onPlay}
         data-cursor="Play"
         aria-label={`Play ${video.title}`}
-        className="group relative block aspect-[4/5] w-full sm:aspect-video lg:aspect-[21/9]"
+        className="group relative block w-full text-left"
       >
-        <motion.div className="absolute inset-[-10%]" style={{ y: imgY }}>
-          <Thumb
-            id={video.youtubeId}
-            hd
-            alt={video.title}
-            sizes="100vw"
-            className="object-cover transition duration-1000 group-hover:scale-105"
-          />
-        </motion.div>
-        <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10" />
+        {/* Always a 16:9 rectangle, like the video itself */}
+        <span className="relative block aspect-video overflow-hidden">
+          <motion.span className="absolute inset-[-6%] block" style={{ y: imgY }}>
+            <Thumb
+              id={video.youtubeId}
+              hd
+              alt={video.title}
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="object-cover transition duration-1000 group-hover:scale-105"
+            />
+          </motion.span>
+          <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/10 md:from-black/85" />
 
-        {/* Pulsing play button */}
-        <span className="absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center">
-          <span className="absolute size-24 animate-ping rounded-full bg-accent/30" />
-          <span className="glass relative grid size-20 place-items-center rounded-full transition duration-300 group-hover:scale-110 group-hover:bg-accent">
-            <Play size={26} className="translate-x-0.5" fill="currentColor" />
+          {/* Pulsing play button */}
+          <span className="absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center">
+            <span className="absolute size-16 animate-ping rounded-full bg-accent/30 md:size-24" />
+            <span className="glass relative grid size-14 place-items-center rounded-full transition duration-300 group-hover:scale-110 group-hover:bg-accent md:size-20">
+              <Play size={22} className="translate-x-0.5" fill="currentColor" />
+            </span>
           </span>
         </span>
 
-        {/* Glass info panel */}
-        <span className="glass absolute inset-x-3 bottom-3 flex flex-col gap-2 rounded-2xl p-4 text-left sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-md sm:p-5">
+        {/* Info: below the video on phones, floating glass panel over it on larger screens */}
+        <span className="glass flex flex-col gap-2 rounded-b-3xl border-t-0 p-4 md:absolute md:bottom-6 md:left-6 md:max-w-md md:rounded-2xl md:border-t md:p-5">
           {video.award && (
             <span className="inline-flex items-start gap-2 font-mono text-[10px] uppercase tracking-[0.15em] text-accent">
               <Award size={14} className="shrink-0" /> {video.award}
