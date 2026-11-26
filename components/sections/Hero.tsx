@@ -118,7 +118,7 @@ export function Hero() {
 
       {/* Curved video ring */}
       <motion.div
-        className="absolute inset-x-0 top-[9%] z-10 h-[15%] md:top-[6%] md:h-[30%]"
+        className="absolute inset-x-0 top-[38%] z-10 h-[20%] md:top-[6%] md:h-[30%]"
         style={{ opacity: ringOpacity }}
       >
         <motion.div
@@ -127,36 +127,27 @@ export function Hero() {
           animate={ready ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.92 }}
           transition={{ duration: 1.6, ease: easeOutQuint, delay: 0.3 }}
         >
-          <CurvedCarousel items={videos} />
+          {/* Phones: faded, sitting behind the body */}
+          <div className="h-full w-full max-md:opacity-30">
+            <CurvedCarousel items={videos} />
+          </div>
         </motion.div>
       </motion.div>
 
-      {/* Name — desktop: behind the portrait, the body splits JOHN and RYAN.
-          Phones: a big stacked block at the bottom, in front of the chest
-          (JOHN solid fading down, RYAN. as an emerald neon outline, offset right). */}
+      {/* Name — desktop: big, behind the portrait, the body splits JOHN and RYAN.
+          Phones: this heading is screen-reader only; the visible name sits in the
+          bottom UI row instead (see "Phones: name + role" below). */}
       <motion.h1
         style={{ y: nameY }}
-        className="pointer-events-none absolute inset-x-0 bottom-[29%] z-[36] flex select-none flex-col items-start px-5 font-display uppercase leading-[0.8] md:bottom-[16%] md:z-20 md:flex-row md:items-center md:justify-center md:gap-[21vw] md:px-0 md:leading-[0.82]"
+        className="pointer-events-none absolute inset-x-0 z-20 flex select-none font-display uppercase max-md:sr-only md:bottom-[16%] md:flex-row md:items-center md:justify-center md:gap-[21vw] md:leading-[0.82]"
         initial="hidden"
         animate={ready ? "show" : "hidden"}
         variants={stagger(0.12, 0.2)}
         aria-label={profile.name}
       >
-        {[first, last].map((word, i) => (
-          <span
-            key={word}
-            className={`pointer-events-auto overflow-hidden pb-[0.04em] ${i === 1 ? "self-end max-md:-mt-[0.06em]" : ""} md:self-auto`}
-          >
-            <motion.span
-              variants={maskReveal}
-              className={`relative block text-[min(24vw,6.5rem)] md:text-[clamp(6rem,17vw,20rem)] ${
-                i === 0
-                  ? // Phones: solid name fading downward
-                    "max-md:bg-gradient-to-b max-md:from-text max-md:to-text/70 max-md:bg-clip-text max-md:text-transparent max-md:[-webkit-text-stroke:1.5px_rgba(6,16,18,0.85)] max-md:[filter:drop-shadow(0_3px_10px_rgba(0,0,0,0.85))]"
-                  : // Phones: emerald neon outline
-                    "max-md:text-transparent max-md:[-webkit-text-stroke:1.5px_var(--accent)] max-md:[filter:drop-shadow(0_0_10px_rgba(29,162,126,0.55))]"
-              }`}
-            >
+        {[first, last].map((word) => (
+          <span key={word} className="pointer-events-auto overflow-hidden pb-[0.04em]">
+            <motion.span variants={maskReveal} className="relative block md:text-[clamp(6rem,17vw,20rem)]">
               <NeonWireWord word={word} />
               {word === last && <span className="text-accent">.</span>}
             </motion.span>
@@ -164,10 +155,35 @@ export function Hero() {
         ))}
       </motion.h1>
 
+      {/* Phones: name on one line, centered above the head — JOHN white, RYAN. emerald */}
+      <motion.p
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-[11%] z-20 flex select-none items-center justify-center gap-[0.25em] whitespace-nowrap font-display text-[clamp(2.5rem,13vw,4.5rem)] uppercase leading-[0.85] md:hidden"
+        initial="hidden"
+        animate={ready ? "show" : "hidden"}
+        variants={stagger(0.12, 0.2)}
+      >
+        <span className="overflow-hidden pb-[0.04em]">
+          <motion.span variants={maskReveal} className="block text-text">
+            {first}
+          </motion.span>
+        </span>
+        <span className="overflow-hidden pb-[0.04em]">
+          <motion.span variants={maskReveal} className="block text-accent">
+            {last}
+            <span className="text-text">.</span>
+          </motion.span>
+        </span>
+      </motion.p>
+
       {/* Portrait */}
       <motion.div
-        style={{ x: "-50%", y: portraitY, aspectRatio: profile.portraitAspect }}
-        className="pointer-events-none absolute bottom-[18%] left-1/2 z-30 w-[min(118vw,32rem,58svh)] md:bottom-0 md:h-[88%] md:w-auto"
+        style={{
+          x: "-50%",
+          y: portraitY,
+          aspectRatio: profile.portraitAspect,
+        }}
+        className="pointer-events-none absolute bottom-[18%] left-1/2 z-30 w-[min(118vw,32rem,58svh)] max-md:[mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)] md:bottom-0 md:h-[88%] md:w-auto"
       >
         <motion.div
           className="absolute inset-0"
@@ -190,7 +206,7 @@ export function Hero() {
       </motion.div>
 
       {/* Bottom fade so the UI stays readable over the portrait */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[35] h-[38%] bg-gradient-to-t from-bg via-bg/80 to-transparent md:h-[30%]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[35] h-[42%] bg-gradient-to-t from-bg from-25% via-bg/90 to-transparent md:h-[30%] md:from-0% md:via-bg/80" />
 
       {/* Scroll cue (desktop): a little mouse with a dot rolling down */}
       <motion.a
@@ -216,17 +232,26 @@ export function Hero() {
         initial="hidden"
         animate={ready ? "show" : "hidden"}
         variants={stagger(0.1, 1)}
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-40 mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-8 sm:px-6 md:flex-row md:items-end md:justify-between md:pb-12 lg:px-8 [&>*]:pointer-events-auto"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-40 mx-auto flex max-w-7xl flex-col gap-4 px-4 pb-24 md:gap-6 sm:px-6 md:flex-row md:items-end md:justify-between md:pb-12 lg:px-8 [&>*]:pointer-events-auto"
       >
-        <motion.div variants={fadeUp} className="max-w-sm">
-          <p className="font-serif text-3xl leading-tight md:text-4xl">
-            <span className="block italic text-muted sm:inline">I am a </span>
+        {/* Phones: role line */}
+        <motion.div variants={fadeUp} className="md:hidden">
+          <p className="font-serif text-[2.1rem] leading-[1.05]">
+            <span className="block italic text-muted">I am a</span>
+            <RollingText words={roles} className="text-text" />
+          </p>
+        </motion.div>
+
+        {/* Desktop: role on the left */}
+        <motion.div variants={fadeUp} className="hidden max-w-sm md:block">
+          <p className="font-serif text-4xl leading-tight">
+            <span className="italic text-muted">I am a </span>
             <RollingText words={roles} className="text-text" />
           </p>
         </motion.div>
 
         <motion.div variants={fadeUp} className="flex flex-col gap-4 md:items-end md:text-right">
-          <p className="max-w-xs text-sm text-muted md:text-base">{profile.tagline}</p>
+          <p className="hidden max-w-xs text-base text-muted md:block">{profile.tagline}</p>
           <div className="flex flex-wrap gap-3">
             <a
               href="#work"
