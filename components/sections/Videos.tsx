@@ -7,7 +7,7 @@ import { GlowBlobs } from "@/components/ui/GlowBlobs";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Thumb } from "@/components/ui/Thumb";
-import { profile, type Video, videoCategories, videos, youtubeEmbed } from "@/data/profile";
+import { profile, type Video, type VideoCategory, videoCategories, videos, youtubeEmbed } from "@/data/profile";
 import { easeOutQuint, maskReveal, stagger } from "@/lib/motion";
 
 const inView = { once: true, margin: "-100px" } as const;
@@ -59,6 +59,11 @@ export function Videos() {
 
         <FeaturedVideo video={featured} onPlay={() => setPlaying(featured)} />
 
+        {/* Phones: videos tucked into category folders instead of a long grid */}
+        <VideoFolders featured={featured} onPlay={setPlaying} />
+
+        {/* Tablet/desktop: filters + grid */}
+        <div className="hidden md:block">
         {/* Filters */}
         <div role="tablist" aria-label="Filter videos" className="mt-16 flex flex-wrap gap-2">
           {videoCategories.map((c) => (
@@ -95,8 +100,11 @@ export function Videos() {
           </AnimatePresence>
         </motion.ul>
 
+        </div>
+
         <div className="mt-12 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
           {rest.length > PAGE && (
+            <div className="hidden md:block">
             <Magnetic>
               <button
                 onClick={() => setShowAll((s) => !s)}
@@ -105,6 +113,7 @@ export function Videos() {
                 {showAll ? "Show less" : `Show all ${rest.length}`}
               </button>
             </Magnetic>
+            </div>
           )}
           <Magnetic>
             <a
@@ -301,5 +310,132 @@ function VideoModal({ video, onClose }: { video: Video; onClose: () => void }) {
         </div>
       </motion.div>
     </motion.div>
+  );
+}
+
+// Phones only: one folder per category with thumbnails peeking out. Tap a folder and it opens a
+// sheet with that category's videos; tap a video to play it.
+function VideoFolders({ featured, onPlay }: { featured: Video; onPlay: (v: Video) => void }) {
+  const [open, setOpen] = useState<VideoCategory | null>(null);
+  const groups = videoCategories
+    .filter((c): c is VideoCategory => c !== "All")
+    .map((c) => ({ category: c, items: videos.filter((v) => v.category === c && v !== featured) }))
+    .filter((g) => g.items.length > 0);
+  const current = groups.find((g) => g.category === open);
+
+  return (
+    <div className="md:hidden">
+      <p className="mt-12 font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Browse by folder</p>
+      <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6">
+        {groups.map((g, i) => (
+          <motion.li
+            key={g.category}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.6, ease: easeOutQuint, delay: (i % 2) * 0.08 }}
+          >
+            <button
+              onClick={() => setOpen(g.category)}
+              aria-label={`Open ${g.category} folder (${g.items.length} ${g.items.length === 1 ? "video" : "videos"})`}
+              className="group relative block aspect-[4/3.4] w-full text-left"
+            >
+              {/* Folder back with tab */}
+              <span className="absolute inset-x-0 bottom-0 top-[14%] rounded-xl rounded-tl-none bg-[linear-gradient(160deg,var(--accent-2),var(--accent-deep))] opacity-80" />
+              <span className="absolute left-0 top-[6%] h-[12%] w-[42%] rounded-t-lg bg-[var(--accent-2)] opacity-80" />
+              {/* Thumbnails peeking out */}
+              {g.items.slice(0, 3).map((v, k) => (
+                <span
+                  key={v.youtubeId}
+                  className="absolute left-[10%] right-[10%] top-[18%] aspect-video overflow-hidden rounded-md shadow-lg ring-1 ring-black/30 transition-transform duration-500 group-active:-translate-y-3"
+                  style={{ transform: `translateY(${-k * 9}px) rotate(${(k - 1) * 4}deg)`, zIndex: 3 - k }}
+                >
+                  <Thumb id={v.youtubeId} alt="" sizes="45vw" className="object-cover" />
+                </span>
+              ))}
+              {/* Front flap */}
+              <span className="glass-strong absolute inset-x-0 bottom-0 z-10 flex h-[52%] flex-col justify-end rounded-xl p-3 [background:linear-gradient(160deg,color-mix(in_srgb,var(--accent)_55%,transparent),color-mix(in_srgb,var(--accent-deep)_92%,transparent))]">
+                <span className="font-display text-xl uppercase leading-none">{g.category}</span>
+                <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.15em] text-text/75">
+                  {g.items.length} {g.items.length === 1 ? "video" : "videos"}
+                </span>
+              </span>
+            </button>
+          </motion.li>
+        ))}
+      </ul>
+
+      <AnimatePresence>
+        {current && (
+          <motion.div
+            className="fixed inset-0 z-[150] flex items-end bg-black/60 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setOpen(null)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${current.category} videos`}
+              className="glass-strong max-h-[80svh] w-full overflow-y-auto rounded-t-3xl p-5 pb-8"
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ duration: 0.5, ease: easeOutQuint }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" />
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-display text-3xl uppercase leading-none">{current.category}</p>
+                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.15em] text-muted">
+                    {current.items.length} {current.items.length === 1 ? "video" : "videos"}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setOpen(null)}
+                  aria-label="Close folder"
+                  className="glass grid size-10 place-items-center rounded-full"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <ul className="mt-5 space-y-3">
+                {current.items.map((v, i) => (
+                  <motion.li
+                    key={v.youtubeId}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.15 + i * 0.05, duration: 0.4, ease: easeOutQuint }}
+                  >
+                    <button
+                      onClick={() => {
+                        setOpen(null);
+                        onPlay(v);
+                      }}
+                      className="glass flex w-full items-center gap-3 rounded-xl p-2 text-left"
+                    >
+                      <span className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-lg">
+                        <Thumb id={v.youtubeId} alt="" sizes="112px" className="object-cover" />
+                        <span className="absolute inset-0 grid place-items-center bg-black/25">
+                          <Play size={14} fill="currentColor" />
+                        </span>
+                      </span>
+                      <span className="min-w-0">
+                        <span className="line-clamp-2 text-sm font-medium">{v.title}</span>
+                        <span className="mt-1 flex items-center gap-1 font-mono text-[10px] text-muted">
+                          <Clock size={11} /> {v.duration}
+                        </span>
+                      </span>
+                    </button>
+                  </motion.li>
+                ))}
+              </ul>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

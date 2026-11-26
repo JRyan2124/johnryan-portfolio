@@ -134,7 +134,7 @@ export function Hero() {
       {/* Name sits behind the portrait — the head splits JOHN and RYAN */}
       <motion.h1
         style={{ y: nameY }}
-        className="pointer-events-none absolute inset-x-0 top-[14%] z-20 flex select-none flex-col items-center font-display uppercase leading-[0.82] md:top-auto md:bottom-[16%] md:flex-row md:justify-center md:gap-[21vw]"
+        className="pointer-events-none absolute inset-x-0 top-[21%] z-20 flex select-none items-center justify-center gap-[27vw] font-display uppercase leading-[0.82] md:top-auto md:bottom-[16%] md:gap-[21vw]"
         initial="hidden"
         animate={ready ? "show" : "hidden"}
         variants={stagger(0.12, 0.2)}
@@ -144,7 +144,7 @@ export function Hero() {
           <span key={word} className="pointer-events-auto overflow-hidden pb-[0.04em]">
             <motion.span
               variants={maskReveal}
-              className="relative block text-[clamp(4.5rem,27vw,14rem)] md:text-[clamp(6rem,17vw,20rem)]"
+              className="relative block text-[14vw] md:text-[clamp(6rem,17vw,20rem)]"
             >
               <NeonWireWord word={word} />
               {word === last && <span className="text-accent">.</span>}
@@ -156,7 +156,7 @@ export function Hero() {
       {/* Portrait */}
       <motion.div
         style={{ x: "-50%", y: portraitY, aspectRatio: profile.portraitAspect }}
-        className="pointer-events-none absolute bottom-[18%] left-1/2 z-30 w-[min(118vw,32rem)] md:bottom-0 md:h-[88%] md:w-auto"
+        className="pointer-events-none absolute bottom-[18%] left-1/2 z-30 w-[min(118vw,32rem,58svh)] md:bottom-0 md:h-[88%] md:w-auto"
       >
         <motion.div
           className="absolute inset-0"
