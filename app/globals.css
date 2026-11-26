@@ -1,26 +1,253 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Palette: #15292E · #074047 · #1C8585 · #1DA27E (deep teal → emerald) */
+  --bg: #061012; /* near-black teal — darker base so the mesh + bokeh glow */
+  --bg-2: #0b1a1d;
+  --surface: #0c1d20;
+  --surface-2: #0a2a2f;
+  --line: #1a363b;
+  --text: #eef6f4;
+  --muted: #8fb1ab;
+
+  --accent: #1da27e; /* emerald — CTAs, highlights, active states */
+  --accent-2: #1c8585; /* teal — secondary highlights, gradients */
+  --accent-deep: #074047; /* deep teal backdrop behind the portrait */
+  --accent-glow: 0 0 40px color-mix(in srgb, var(--accent) 45%, transparent);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Glassmorphism */
+  --glass-fill: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Frosted glass panel — put it over glow blobs or imagery so the blur has something to show */
+.glass {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+/* Glass look for panels that overlap each other (stacked cards): near-opaque so content
+   underneath doesn't bleed through, but keeps the glass edge + highlight. */
+.glass-solid {
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.07), transparent 60%),
+    linear-gradient(135deg, #10262a, #081517);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 -20px 60px -30px rgba(0, 0, 0, 0.9), 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.glass-strong {
+  background: linear-gradient(135deg, rgba(8, 22, 25, 0.82), rgba(8, 22, 25, 0.55));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
+
+  --font-display: var(--font-anton);
+  --font-serif: var(--font-instrument-serif);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  /* clip (not hidden) so decorative overflow never widens the page, and sticky still works */
+  overflow-x: clip;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Brushed-chrome text with a moving shine (hero name on hover) */
+.text-silver {
+  background-image: linear-gradient(
+    100deg,
+    #5f5f5f 0%,
+    #d9d9d9 14%,
+    #8e8e8e 28%,
+    #ffffff 42%,
+    #7a7a7a 56%,
+    #e8e8e8 72%,
+    #8a8a8a 86%,
+    #cfcfcf 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: silver-shine 3.2s linear infinite;
+}
+@keyframes silver-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .text-silver {
+    animation: none;
+  }
+}
+
+/* Ambient page background: morphing mesh + drifting bokeh */
+.ambient-mesh {
+  translate: -50% -50%;
+  animation-name: mesh-wander;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  will-change: transform;
+}
+@keyframes mesh-wander {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(8vw, -6vh) scale(1.15);
+  }
+  66% {
+    transform: translate(-6vw, 7vh) scale(0.9);
+  }
+  100% {
+    transform: translate(4vw, 3vh) scale(1.08);
+  }
+}
+.ambient-grid {
+  background-image:
+    linear-gradient(rgba(140, 230, 200, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(140, 230, 200, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 50% 40%, black 10%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, black 10%, transparent 70%);
+}
+.ambient-bokeh {
+  animation-name: bokeh-float, bokeh-twinkle;
+  animation-timing-function: ease-in-out, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  animation-direction: alternate, alternate;
+  will-change: transform, opacity;
+}
+@keyframes bokeh-float {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@keyframes bokeh-twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-mesh,
+  .ambient-bokeh {
+    animation: none;
+  }
+}
+
+/* Neon wireframe on the hero name (hover) */
+.neon-wire {
+  filter: drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 70%, transparent));
+}
+.neon-wire text {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.neon-wire-base {
+  stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+  stroke-width: 1.2px;
+}
+.neon-wire-run {
+  stroke: #b9ffe9;
+  stroke-width: 2.2px;
+  stroke-dasharray: 60 240;
+  stroke-dashoffset: 0;
+}
+.neon-wire-run.is-on {
+  animation: neon-run 2.4s linear infinite;
+}
+.neon-wire-run-2 {
+  stroke: var(--accent);
+  stroke-width: 3px;
+  stroke-dasharray: 22 160;
+}
+.neon-wire-run-2.is-on {
+  animation-duration: 1.6s;
+  animation-direction: reverse;
+}
+@keyframes neon-run {
+  to {
+    stroke-dashoffset: -600;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neon-wire-run.is-on {
+    animation: none;
+  }
+}
+
+/* Custom cursor replaces the native one on fine pointers; text fields keep the I-beam */
+.has-custom-cursor,
+.has-custom-cursor * {
+  cursor: none;
+}
+.has-custom-cursor input,
+.has-custom-cursor textarea {
+  cursor: text;
+}
+
+/* Film grain: fixed SVG noise for the cinematic feel */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

@@ -1,0 +1,71 @@
+// Experience, Recognition and Contact content. Source: CV - John Ryan.pdf (Nov 2026).
+// Edit text here — no JSX needed.
+// Privacy: the phone number and the character references' contact details are deliberately NOT here.
+
+export type ExperienceItem = {
+  role: string;
+  org?: string;
+  period: string;
+  year: number; // used by the counting year in the timeline
+  detail: string;
+  youtubeId?: string;
+};
+
+export const work: ExperienceItem[] = [
+  { role: "Multimedia Artist & Designer", org: "MarSU — College of Information and Computing Sciences", period: "Mar 2026", year: 2026, detail: "Led the video production and editing of a 90-minute accreditation AVP — video integration, post-production and quality control showcasing institutional achievements, programs and facilities.", youtubeId: "1wbASitdvnE" },
+  { role: "Video Editor & Videographer", org: "STRASUC Highlights Video", period: "Nov 2025", year: 2025, detail: "One of the videographers, and handled the editing of the STRASUC highlights video.", youtubeId: "GR-vrg0N6ac" },
+  { role: "Video Editor", org: "PhilArm", period: "Aug — Sep 2025", year: 2025, detail: "Conceptualized and edited a promotional video supporting PhilArm’s presentation at international stakeholder meetings.", youtubeId: "UQbEVW6hAFg" },
+  { role: "Video Editor", org: "Wildlife Permitting System — UAT", period: "Aug 2025", year: 2025, detail: "Edited a video documenting the User Acceptance Testing of the Wildlife Permitting System, a collaboration between DENR–PENRO Marinduque and MarSU–CICS." },
+  { role: "Multimedia Artist & Designer", org: "State of the Province Address (SOPA)", period: "Oct 2024 — Feb 2025", year: 2024, detail: "Contributed to a 300-slide multimedia presentation — video production and editing, motion graphics, visual effects, graphic design and data visualization.", youtubeId: "MhgBTs2zTEE" },
+  { role: "Multimedia Artist & Designer", org: "2025 Presidential Report", period: "Jul — Aug 2024", year: 2024, detail: "Led the video production and editing of a 15-minute multimedia presentation — videography, motion graphics, editing and post-production.", youtubeId: "Yx2TqoknXIk" },
+  { role: "Video Editor & Videographer", org: "MarSU — CICS", period: "2023 — 2026", year: 2023, detail: "Filmed and edited the CICS Hymn, the CICS Study Center intro, a promotional video for the college, and pageant videos.", youtubeId: "Z-DzszkN0oA" },
+  { role: "Layout Artist · Videographer · Editor · Photographer", org: "InFocus Publication and Broadcasting Team", period: "2023 — Present", year: 2023, detail: "Designed publication layouts, documented campus events through photography and videography, and edited multimedia for news coverage and promotions." },
+  { role: "Live Streaming Technical Operator", org: "Freelance", period: "2023 — Present", year: 2023, detail: "Managed live broadcasts in OBS Studio — camera switching and stream monitoring." },
+  { role: "UI/UX Designer", org: "Freelance", period: "2023 — Present", year: 2023, detail: "User-friendly wireframes and interface designs for web and mobile apps with consistent visual style and easy navigation." },
+  { role: "Graphic Designer & Video Editor", org: "Freelance", period: "2018 — Present", year: 2018, detail: "Logos, posters, invitations, infographics, social media graphics, presentation layouts, apparel and tarpaulin designs — plus photography, videography and post-production." },
+];
+
+export const leadership: ExperienceItem[] = [
+  { role: "System Analyst", org: "VELLA", period: "2025 — Present", year: 2025, detail: "System planning, requirements analysis and team coordination, while designing interfaces, wireframes and UX and contributing to frontend development." },
+  { role: "Associate Editor-in-Chief", org: "InFocus Publication and Broadcasting Team", period: "2024 — Present", year: 2024, detail: "Supervises editorial and creative operations — coordinating production, reviewing publication materials, ensuring quality and consistency." },
+  { role: "Chief Videographer and Editor", org: "InFocus Publication and Broadcasting Team", period: "2024 — Present", year: 2024, detail: "Leads the videography and editing team across multimedia production, event coverage and post-production." },
+  { role: "Class President", org: "MarSU — College of Information and Computing Sciences", period: "2023 — Present", year: 2023, detail: "Leads class activities and serves as the primary liaison between students, faculty and university administration." },
+  { role: "Sangguniang Kabataan Kagawad", org: "Barangay Lamesa, Santa Cruz, Marinduque", period: "2023 — Present", year: 2023, detail: "Supports youth development programs, coordinates community activities, and helps with event planning, documentation and promotional materials." },
+  { role: "Layout Artist", org: "InFocus Publication and Broadcasting Team", period: "2023 — 2025", year: 2023, detail: "Designed publication layouts and visual materials with consistent branding and engaging presentation." },
+];
+
+export type AwardKind = "champion" | "award" | "speaker" | "academic" | "event";
+
+export const awards: { title: string; event: string; date: string; kind: AwardKind }[] = [
+  { title: "Top 12 Finalist", event: "Philippine Startup Week — National Flash Pitching for SIW 2027 Indonesia (75+ startups)", date: "Nov 2026", kind: "award" },
+  { title: "Startup Exhibitor", event: "Philippine Startup Week 2026, Quezon City — Team VELLA", date: "Nov 2026", kind: "event" },
+  { title: "Champion", event: "KUWENTOLOHIYA Short Video Contest — “Sa Likod ng Maskara”, Marinduque Innovation Fest 2026", date: "Oct 2026", kind: "champion" },
+  { title: "Resource Speaker", event: "Empowering MIMAROPA Startups — DICT MIMAROPA", date: "Jul 2026", kind: "speaker" },
+  { title: "Student Speaker", event: "MarSU SDG Fridays 2026 — Team VELLA, with HCMUT Vietnam", date: "Jul 2026", kind: "speaker" },
+  { title: "Best Pitch Presenter", event: "Philippine StartUp Challenge (National) — Clark, Pampanga", date: "Dec 2025", kind: "award" },
+  { title: "2nd Runner-Up", event: "Base Hackathon — Game Development", date: "Nov 2025", kind: "award" },
+  { title: "Champion", event: "Philippine StartUp Challenge — MIMAROPA", date: "Oct 2025", kind: "champion" },
+  { title: "Champion", event: "ENEDA National Conference — Product Pitching", date: "Aug 2025", kind: "champion" },
+  { title: "Best in Database Management", event: "Marinduque State University", date: "Jun 2025", kind: "academic" },
+  { title: "1st Runner-Up", event: "Same-Day Video Editing Competition — Best in Video Editing, Best in Picture, Best in Videography", date: "Oct 2024", kind: "award" },
+  { title: "3rd Runner-Up", event: "Radio Drama — Music Scorer", date: "Oct 2024", kind: "award" },
+  { title: "Dean’s Lister", event: "Marinduque State University", date: "2023 — Present", kind: "academic" },
+];
+
+export const certifications = [
+  { name: "Team1 Philippines University Connect", issuer: "Avalanche", date: "Apr 2026" },
+  { name: "Blockchain Innovation Seminar", issuer: "Cryptita Plays", date: "Dec 2025" },
+  { name: "Introduction to Java", issuer: "SoloLearn", date: "Dec 2025" },
+  { name: "Java Intermediate", issuer: "SoloLearn", date: "Nov 2025" },
+  { name: "Base Hackathon", issuer: "Base Philippines", date: "Nov 2025" },
+  { name: "Digital Playbook", issuer: "MMAAP — Mimaropa", date: "Sep 2024" },
+  { name: "Operating Systems Basics", issuer: "Cisco", date: "Feb 2024" },
+];
+
+export const contact = {
+  headline: ["Let’s create", "something", "meaningful."],
+  body: "Whether it’s a thoughtful digital product, a visual story, or a creative collaboration, I’d love to hear what you’re building.",
+  email: "rodelasjohnryan@gmail.com",
+  github: "https://github.com/JRyan2124",
+  timezone: "Asia/Manila",
+};
