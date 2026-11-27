@@ -1,9 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { Play } from "lucide-react";
 import { useEffect, useState } from "react";
 
-// Custom cursor: a crisp red dot that tracks the pointer exactly, plus a ring that trails
+// Custom cursor: a crisp accent dot that tracks the pointer exactly, plus a ring that trails
 // behind on a spring. The ring grows over interactive elements and shows a label for any
 // element with data-cursor="Play" (or any text). Desktop / fine pointers only.
 export function CustomCursor() {
@@ -60,20 +61,21 @@ export function CustomCursor() {
 
   if (!enabled) return null;
 
-  const ringSize = label ? 88 : hovering ? 56 : 34;
+  const isPlay = label === "Play";
+  const ringSize = isPlay ? 40 : label ? 88 : hovering ? 56 : 34;
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[200]" style={{ opacity: visible ? 1 : 0 }}>
       {/* Trailing ring */}
       <motion.div
-        className="absolute left-0 top-0 grid place-items-center rounded-full border"
+        className={`absolute left-0 top-0 grid place-items-center rounded-full border ${isPlay ? "shadow-[0_0_12px_var(--accent-deep)]" : ""}`}
         style={{ x: ringX, y: ringY, translateX: "-50%", translateY: "-50%" }}
         animate={{
           width: ringSize,
           height: ringSize,
           scale: pressed ? 0.85 : 1,
           borderColor: hovering ? "var(--accent)" : "rgba(238,246,244,0.45)",
-          backgroundColor: label ? "var(--accent)" : hovering ? "rgba(29,162,126,0.15)" : "rgba(0,0,0,0)",
+          backgroundColor: isPlay ? "var(--bg)" : label ? "var(--accent)" : hovering ? "rgba(29,162,126,0.15)" : "rgba(0,0,0,0)",
         }}
         transition={{ type: "spring", stiffness: 400, damping: 30 }}
       >
@@ -84,8 +86,9 @@ export function CustomCursor() {
               initial={{ opacity: 0, scale: 0.6 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.6 }}
-              className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-bg"
+              className={isPlay ? "flex flex-col items-center gap-0.5 font-mono text-[8px] font-semibold uppercase leading-none tracking-wider text-text" : "font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-bg"}
             >
+              {isPlay && <Play size={11} className="fill-accent text-accent" />}
               {label}
             </motion.span>
           )}

@@ -74,8 +74,9 @@ export function CurvedCarousel({ items, slots = 16 }: Props) {
               aria-label={`Watch ${video.title} on YouTube`}
               data-cursor="Play"
               tabIndex={i < items.length ? 0 : -1}
-              className="group absolute overflow-hidden rounded-md border border-line bg-surface"
+              className="group absolute isolate overflow-hidden rounded-md border border-accent/30 bg-surface transition-colors hover:border-accent/70 focus-visible:border-accent/70"
               style={{
+                animationDelay: `${-(i * 0.43)}s`,
                 width: cardW,
                 height: cardH,
                 marginLeft: -cardW / 2,
@@ -90,9 +91,17 @@ export function CurvedCarousel({ items, slots = 16 }: Props) {
                 fill
                 loading="eager"
                 sizes="(max-width: 768px) 40vw, 25vw"
-                className="object-cover grayscale-[60%] brightness-75 transition duration-500 group-hover:grayscale-0 group-hover:brightness-100"
+                className="object-cover grayscale brightness-75 transition-[filter] duration-500 group-hover:filter-none group-focus-visible:filter-none motion-reduce:transition-none"
               />
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2 font-mono text-[10px] uppercase tracking-[0.15em] text-text/80 opacity-0 transition group-hover:opacity-100">
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0 bg-linear-to-br from-accent via-accent-deep to-accent mix-blend-color transition-opacity duration-500 group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none"
+              />
+              <span
+                aria-hidden
+                className="carousel-mesh pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-500 group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none"
+              />
+              <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-bg/95 to-transparent p-2 font-mono text-[10px] uppercase tracking-[0.15em] text-text opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
                 {video.title}
               </span>
             </a>

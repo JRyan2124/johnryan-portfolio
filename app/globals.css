@@ -1,5 +1,32 @@
 @import "tailwindcss";
 
+.carousel-mesh {
+  animation-delay: inherit;
+  background:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 10%, transparent) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, transparent) 0 1px, transparent 1px 7px),
+    radial-gradient(ellipse at 18% 10%, color-mix(in srgb, var(--accent) 25%, transparent), transparent 62%),
+    radial-gradient(ellipse at 92% 86%, color-mix(in srgb, var(--bg) 82%, transparent), transparent 75%);
+}
+
+.carousel-mesh::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--accent) 40%, transparent) 49%, transparent 68%);
+  animation: carousel-glare 6s ease-in-out infinite;
+  animation-delay: inherit;
+}
+
+@keyframes carousel-glare {
+  0% { transform: translateX(-100%); }
+  45%, 100% { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-mesh::after { animation: none; opacity: 0; }
+}
+
 :root {
   /* Palette: #15292E · #074047 · #1C8585 · #1DA27E (deep teal → emerald) */
   --bg: #061012; /* near-black teal — darker base so the mesh + bokeh glow */

@@ -38,6 +38,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body
+        // Extensions such as Grammarly can add body attributes before React hydrates.
+        suppressHydrationWarning
         className={`${anton.variable} ${instrumentSerif.variable} ${inter.variable} ${jetbrainsMono.variable} antialiased`}
       >
         <a

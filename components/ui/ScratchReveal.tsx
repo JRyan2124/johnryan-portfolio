@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 
-type Props = { src: string; className?: string; onHoverChange?: (hovering: boolean) => void };
+type Props = {
+  src: string;
+  pointerRegion: RefObject<HTMLElement | null>;
+  className?: string;
+  onHoverChange?: (hovering: boolean) => void;
+};
 
 // Echo lens: a small circle follows the cursor and shows the robot layer underneath, trailed by
 // a "tail" of fading echo circles at the cursor's recent positions. Fades back to the photo
@@ -10,7 +15,7 @@ type Props = { src: string; className?: string; onHoverChange?: (hovering: boole
 const ECHO_MS = 650; // how long an echo lingers
 const SAMPLE_MS = 45; // spacing between echoes (bigger = more separated "echo" circles)
 
-export function ScratchReveal({ src, className, onHoverChange }: Props) {
+export function ScratchReveal({ src, pointerRegion, className, onHoverChange }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hoverCb = useRef(onHoverChange);
   hoverCb.current = onHoverChange;
@@ -18,7 +23,8 @@ export function ScratchReveal({ src, className, onHoverChange }: Props) {
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+    const region = pointerRegion.current;
+    if (!canvas || !ctx || !region) return;
 
     const img = new Image();
     img.src = src;
@@ -56,6 +62,10 @@ export function ScratchReveal({ src, className, onHoverChange }: Props) {
 
     const onMove = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX >= r.right || e.clientY < r.top || e.clientY >= r.bottom) {
+        onLeave();
+        return;
+      }
       pointer = { x: ((e.clientX - r.left) / r.width) * w, y: ((e.clientY - r.top) / r.height) * h };
       const now = performance.now();
       if (now - lastSample > SAMPLE_MS) {
@@ -75,10 +85,10 @@ export function ScratchReveal({ src, className, onHoverChange }: Props) {
         hoverCb.current?.(false);
       }
     };
-    canvas.addEventListener("pointermove", onMove);
-    canvas.addEventListener("pointerdown", onMove);
-    canvas.addEventListener("pointerleave", onLeave);
-    canvas.addEventListener("pointercancel", onLeave);
+    region.addEventListener("pointermove", onMove);
+    region.addEventListener("pointerdown", onMove);
+    region.addEventListener("pointerleave", onLeave);
+    region.addEventListener("pointercancel", onLeave);
 
     let raf = 0;
     const loop = () => {
@@ -115,19 +125,19 @@ export function ScratchReveal({ src, className, onHoverChange }: Props) {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      canvas.removeEventListener("pointermove", onMove);
-      canvas.removeEventListener("pointerdown", onMove);
-      canvas.removeEventListener("pointerleave", onLeave);
-      canvas.removeEventListener("pointercancel", onLeave);
+      region.removeEventListener("pointermove", onMove);
+      region.removeEventListener("pointerdown", onMove);
+      region.removeEventListener("pointerleave", onLeave);
+      region.removeEventListener("pointercancel", onLeave);
     };
-  }, [src]);
+  }, [src, pointerRegion]);
 
   return (
     <>
       <canvas
         ref={canvasRef}
         aria-hidden
-        className={`pointer-events-auto absolute inset-0 h-full w-full touch-pan-y ${className ?? ""}`}
+        className={`pointer-events-none absolute inset-0 h-full w-full ${className ?? ""}`}
       />
       {/* Preload so the first hover isn't empty */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

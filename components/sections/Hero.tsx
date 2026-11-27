@@ -192,16 +192,27 @@ export function Hero() {
           animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 60 }}
           transition={{ duration: 1.2, ease: easeOutQuint, delay: 0.5 }}
         >
+        <svg aria-hidden="true" className="pointer-events-none absolute size-0">
+          <defs>
+            <filter id="hero-portrait-outline" colorInterpolationFilters="sRGB">
+              <feMorphology in="SourceAlpha" operator="erode" radius="1" result="inner" />
+              <feComposite in="SourceAlpha" in2="inner" operator="out" result="edge" />
+              <feFlood floodColor="var(--accent)" />
+              <feComposite in2="edge" operator="in" />
+              <feComposite in2="SourceGraphic" operator="atop" />
+            </filter>
+          </defs>
+        </svg>
         <Image
           src={profile.portrait}
           alt={`Portrait of ${profile.name}`}
           fill
           priority
           sizes="(max-width: 768px) 80vw, 50vw"
-          className="object-contain object-bottom [filter:drop-shadow(0_0_28px_color-mix(in_srgb,var(--accent)_30%,transparent))]"
+          className="object-contain object-bottom [filter:url(#hero-portrait-outline)_drop-shadow(0_0_2px_color-mix(in_srgb,var(--accent)_30%,transparent))_drop-shadow(0_0_12px_color-mix(in_srgb,var(--accent)_18%,transparent))]"
         />
         {/* Small lens follows the cursor and shows the robot underneath; fades back right away */}
-        <ScratchReveal src={profile.portraitRobot} />
+        <ScratchReveal src={profile.portraitRobot} pointerRegion={ref} />
         </motion.div>
       </motion.div>
 
