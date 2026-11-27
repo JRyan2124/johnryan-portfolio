@@ -7,7 +7,7 @@ export type Project = {
   status: string;
   summary: string;
   highlights: string[];
-  visual: { kind: "video"; youtubeId: string } | { kind: "illustration"; name: "dashboard" };
+  visual: { kind: "video"; youtubeId: string } | { kind: "presentation"; cover: string; href: string };
   links: { label: string; href: string }[];
 };
 
@@ -49,7 +49,7 @@ export const projects: Project[] = [
     summary:
       "Interactive prototypes and frontend interfaces for an SK management system that organizes youth records, registration, and personal information.",
     highlights: ["Youth records & registration", "Frontend interfaces", "Interactive prototypes"],
-    visual: { kind: "illustration", name: "dashboard" },
+    visual: { kind: "presentation", cover: "/skims.png", href: "/SKIMS.pptx" },
     links: [],
   },
 ];

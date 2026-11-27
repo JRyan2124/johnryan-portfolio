@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { ArrowUpRight, Award, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { ArrowUpRight, Award, Download, Play } from "lucide-react";
+import Image from "next/image";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 // Matches Tailwind's lg breakpoint, where the sticky stacking layout kicks in.
 function useIsDesktop() {
@@ -16,7 +17,6 @@ function useIsDesktop() {
   }, []);
   return desktop;
 }
-import { DashboardIllustration } from "@/components/ui/DashboardIllustration";
 import { GlowBlobs } from "@/components/ui/GlowBlobs";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -89,36 +89,58 @@ function ProjectCard({
   total: number;
   progress: MotionValue<number>;
 }) {
-  const stack = useIsDesktop();
-  const targetScale = stack ? 1 - (total - 1 - index) * 0.05 : 1;
+  const desktop = useIsDesktop();
+  const reduce = useReducedMotion();
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const articleRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    const article = articleRef.current;
+    if (!wrapper || !article) return;
+
+    // Tall cards stick only after the bottom of the card has entered the viewport.
+    const measure = () => wrapper.style.setProperty("--project-card-height", `${article.offsetHeight}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(article);
+    return () => observer.disconnect();
+  }, []);
+
+  const targetScale = 1 - (total - 1 - index) * (desktop ? 0.05 : 0.025);
   const scale = useTransform(progress, [index / total, 1], [1, targetScale]);
-  const dim = useTransform(progress, [index / total, 1], [0, stack ? (total - 1 - index) * 0.25 : 0]);
+  const dim = useTransform(progress, [index / total, 1], [0, (total - 1 - index) * (desktop ? 0.25 : 0.08)]);
 
   return (
-    // Stacking only on desktop: on phones the cards are taller than the screen, so the next card
-    // would cover text before it could be read.
-    <div className="relative pb-6 lg:sticky lg:top-24 lg:flex lg:min-h-[calc(100svh-6rem)] lg:items-start lg:pb-10">
+    <div
+      ref={wrapperRef}
+      style={{ "--project-stack-top": `${64 + index * 8}px` } as CSSProperties}
+      className="sticky top-[min(var(--project-stack-top),calc(100svh-var(--project-card-height,0px)-0.75rem))] pb-6 motion-reduce:static lg:top-24 lg:flex lg:min-h-[calc(100svh-6rem)] lg:items-start lg:pb-10"
+    >
       <motion.article
-        style={{ scale, top: stack ? index * 28 : 0 }}
+        ref={articleRef}
+        style={{ scale: reduce ? 1 : scale, top: desktop && !reduce ? index * 28 : 0 }}
         className="glass-solid relative w-full origin-top overflow-hidden rounded-3xl p-5 md:p-8"
       >
         {/* Darkens cards that are being stacked over */}
-        <motion.div aria-hidden className="pointer-events-none absolute inset-0 z-20 bg-black" style={{ opacity: dim }} />
+        <motion.div aria-hidden className="pointer-events-none absolute inset-0 z-20 bg-black" style={{ opacity: reduce ? 0 : dim }} />
 
-        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Visual */}
-          <TiltCard className="lg:col-span-7">
+          <TiltCard className="min-w-0 lg:col-span-7">
             <div className="glass-strong overflow-hidden rounded-2xl">
               {/* Browser chrome */}
               <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-                <span className="size-2.5 rounded-full bg-accent" />
-                <span className="size-2.5 rounded-full bg-white/20" />
-                <span className="size-2.5 rounded-full bg-white/20" />
-                <span className="ml-3 truncate rounded-full bg-white/5 px-3 py-1 font-mono text-[10px] text-muted">
-                  {project.links[0]?.href.replace(/^https?:\/\//, "") ?? `${project.name.toLowerCase()}.app`}
+                <span className="size-2.5 shrink-0 rounded-full bg-accent" />
+                <span className="size-2.5 shrink-0 rounded-full bg-white/20" />
+                <span className="size-2.5 shrink-0 rounded-full bg-white/20" />
+                <span className="ml-1 min-w-0 truncate rounded-full bg-white/5 px-3 py-1 font-mono text-[10px] text-muted sm:ml-3">
+                  {project.visual.kind === "presentation"
+                    ? "PowerPoint presentation"
+                    : project.links[0]?.href.replace(/^https?:\/\//, "")}
                 </span>
               </div>
-              <div className="relative aspect-video overflow-hidden" style={{ transform: "translateZ(40px)" }}>
+              <div className="relative aspect-video overflow-hidden lg:[transform:translateZ(40px)]">
                 {project.visual.kind === "video" ? (
                   <a
                     href={youtubeUrl(project.visual.youtubeId)}
@@ -141,7 +163,24 @@ function ProjectCard({
                     </span>
                   </a>
                 ) : (
-                  <DashboardIllustration />
+                  <a
+                    href={project.visual.href}
+                    download
+                    aria-label={`Download ${project.name} PowerPoint presentation`}
+                    className="group block h-full w-full bg-bg focus-visible:outline-offset-[-3px]"
+                  >
+                    <Image
+                      src={project.visual.cover}
+                      alt=""
+                      fill
+                      sizes="(max-width: 1024px) 90vw, 55vw"
+                      className="object-contain transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transform-none"
+                    />
+                    <span className="glass-strong absolute bottom-3 left-3 flex items-center gap-2 rounded-full px-3 py-2 text-xs text-text">
+                      <Download aria-hidden size={14} className="text-accent" />
+                      PowerPoint
+                    </span>
+                  </a>
                 )}
               </div>
             </div>
