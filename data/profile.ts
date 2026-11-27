@@ -52,7 +52,7 @@ export type Video = {
 
 // From youtube.com/@filmsbyayan (Nov 2026). Categories are a best guess from the titles — adjust freely.
 export const videos: Video[] = [
-  { title: "Sa Likod ng Maskara", youtubeId: "YEGkrz1jmI0", duration: "5:01", category: "Films", award: "Champion — KUWENTOLOHIYA Short Video Contest, Marinduque Innovation Fest 2026", featured: true },
+  { title: "Sa Likod ng Maskara", youtubeId: "YEGkrz1jmI0", duration: "5:01", category: "Films", award: "Champion — DOST Kuwentolohiya Short Video Contest, Marinduque Innovation Fest 2026", featured: true },
   { title: "BANTAYAN - 2024", youtubeId: "6wrzTJIKSVs", duration: "38:00", category: "Films" },
   { title: "CICS in the Spotlight: Pageant 2023", youtubeId: "tV8deSUFZwA", duration: "0:45", category: "Academic" },
   { title: "BOXING PERFORMANCE 2024", youtubeId: "4jOlRs3mIeA", duration: "2:14", category: "Academic" },

@@ -22,7 +22,7 @@ export function CertificateFolder({ certificates, holder }: Props) {
   return (
     <div className="flex flex-col items-center">
       <div
-        className="relative h-[420px] w-[min(92vw,560px)] select-none sm:h-[460px]"
+        className="relative h-[310px] w-full max-w-[15.5rem] select-none md:h-[460px] md:w-[min(92vw,560px)] md:max-w-[560px]"
         style={{ perspective: 1400 }}
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => {
@@ -40,7 +40,7 @@ export function CertificateFolder({ certificates, holder }: Props) {
         />
 
         {/* Back of the folder with its tab */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%]">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[74%] md:h-[62%]">
           <svg viewBox="0 0 560 290" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
             <defs>
               <linearGradient id="folder-back" x1="0" x2="0" y1="0" y2="1">
@@ -96,7 +96,7 @@ export function CertificateFolder({ certificates, holder }: Props) {
 
         {/* Front flap of the folder — swings forward when open */}
         <motion.div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[60] h-[46%] origin-bottom"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[60] h-[62%] origin-bottom md:h-[46%]"
           initial={false}
           animate={open ? { rotateX: reduce ? 0 : -38, y: reduce ? 0 : 6 } : { rotateX: 0, y: 0 }}
           transition={{ type: "spring", stiffness: 140, damping: 16 }}
@@ -110,7 +110,7 @@ export function CertificateFolder({ certificates, holder }: Props) {
                 <span className="glass rounded-full px-2.5 py-1 font-mono text-[10px] text-text">{n} files</span>
               </div>
               <div>
-                <p className="font-display text-4xl uppercase leading-none sm:text-5xl">Certifications</p>
+                <p className="font-display text-3xl uppercase leading-none md:text-5xl">Certifications</p>
                 <AnimatePresence mode="wait">
                   <motion.p
                     key={open ? "open" : "closed"}
@@ -130,7 +130,7 @@ export function CertificateFolder({ certificates, holder }: Props) {
       </div>
 
       {/* Name of the lifted certificate */}
-      <div className="h-12 text-center" aria-live="polite">
+      <div className="text-center md:h-12" aria-live="polite">
         <AnimatePresence mode="wait">
           {lifted !== null && (
             <motion.p

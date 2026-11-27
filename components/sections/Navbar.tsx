@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useIntro } from "@/components/ui/Intro";
@@ -31,6 +31,7 @@ const sectionIds = ["top", ...navLinks.map((l) => l.href.slice(1)), "contact"];
 
 export function Navbar() {
   const { ready } = useIntro();
+  const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { scrollY, scrollYProgress } = useScroll();
@@ -41,7 +42,7 @@ export function Navbar() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
-        scrolled && !open ? "border-b border-line bg-bg/70 backdrop-blur-md" : "border-b border-transparent"
+        open ? "border-b border-line bg-bg" : scrolled ? "border-b border-line bg-bg/70 backdrop-blur-md" : "border-b border-transparent"
       }`}
     >
       {/* Scroll progress */}
@@ -99,6 +100,7 @@ export function Navbar() {
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            aria-controls="mobile-navigation"
             className="grid size-10 place-items-center rounded-full border border-line md:hidden"
           >
             {open ? <X size={18} /> : <Menu size={18} />}
@@ -109,21 +111,22 @@ export function Navbar() {
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ clipPath: "inset(0 0 100% 0)" }}
-            animate={{ clipPath: "inset(0 0 0% 0)" }}
-            exit={{ clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: 0.6, ease: easeOutQuint }}
-            className="fixed inset-0 -z-10 flex flex-col justify-center gap-2 bg-bg px-6 md:hidden"
+            id="mobile-navigation"
+            initial={reduce ? false : { clipPath: "inset(0 0 100% 0)", opacity: 0 }}
+            animate={{ clipPath: "inset(0 0 0% 0)", opacity: 1 }}
+            exit={reduce ? undefined : { clipPath: "inset(0 0 100% 0)", opacity: 0 }}
+            transition={{ duration: reduce ? 0 : 0.48, ease: easeOutQuint }}
+            className="absolute inset-x-0 top-full -z-10 flex h-[calc(100dvh-4rem)] flex-col justify-center gap-2 overflow-y-auto bg-bg px-6 py-4 md:hidden"
           >
             {[...navLinks, { label: "Contact", href: "#contact" }].map((l, i) => (
               <motion.a
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
-                initial={{ opacity: 0, x: -30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.15 + i * 0.05, duration: 0.5, ease: easeOutQuint }}
-                className="font-display text-6xl uppercase transition-colors hover:text-accent"
+                initial={reduce ? false : { opacity: 0, y: -12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: reduce ? 0 : 0.12 + i * 0.045, duration: reduce ? 0 : 0.4, ease: easeOutQuint }}
+                className="font-display text-[clamp(2rem,8svh,3.75rem)] uppercase transition-colors hover:text-accent"
               >
                 {l.label}
               </motion.a>

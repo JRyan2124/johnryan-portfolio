@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUp, ArrowUpRight, Check, Code2, Copy, Mail, MapPin, MonitorPlay } from "lucide-react";
+import { ArrowUp, ArrowUpRight, BriefcaseBusiness, Check, Code2, Copy, Mail, MapPin, MonitorPlay, UsersRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { GlowBlobs } from "@/components/ui/GlowBlobs";
 import { Magnetic } from "@/components/ui/Magnetic";
@@ -44,10 +44,12 @@ export function Contact() {
     { label: "Email", href: `mailto:${contact.email}`, icon: Mail },
     { label: "GitHub", href: contact.github, icon: Code2 },
     { label: "YouTube", href: profile.youtubeChannel, icon: MonitorPlay },
+    { label: "Facebook", href: contact.facebook, icon: UsersRound },
+    { label: "LinkedIn", href: contact.linkedin, icon: BriefcaseBusiness },
   ];
 
   return (
-    <section id="contact" className="relative isolate scroll-mt-16 overflow-hidden pb-10 pt-24 md:pt-32">
+    <section id="contact" className="relative isolate scroll-mt-16 overflow-hidden pb-10 pt-10 md:pt-32 lg:pt-20">
       <GlowBlobs
         blobs={[
           { x: "50%", y: "20%", size: 640 },
@@ -59,17 +61,17 @@ export function Contact() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionLabel index="08">Start a conversation</SectionLabel>
 
-        <div className="mt-8 grid items-center gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+        <div className="mt-8 grid items-center gap-12 lg:mt-5 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-7">
             <motion.h2
               initial="hidden"
               whileInView="show"
               viewport={inView}
               variants={stagger(0.12)}
-              className="font-display text-[clamp(3rem,9vw,8.5rem)] uppercase leading-[0.88]"
+              className="font-display text-[clamp(3rem,9vw,8.5rem)] uppercase leading-[0.88] lg:text-[clamp(3.5rem,5.5vw,6rem)] lg:leading-none"
             >
               {contact.headline.map((line, i) => (
-                <span key={line} className="block overflow-hidden">
+                <span key={line} className="block overflow-hidden lg:whitespace-nowrap lg:pb-[0.07em]">
                   <motion.span variants={maskReveal} className="block">
                     {i === contact.headline.length - 1 ? (
                       <span className="font-serif normal-case italic text-accent">{line}</span>
@@ -82,27 +84,27 @@ export function Contact() {
             </motion.h2>
 
             <motion.div initial="hidden" whileInView="show" viewport={inView} variants={stagger(0.1, 0.3)}>
-              <motion.p variants={fadeUp} className="mt-8 max-w-lg text-lg text-text/80">
+              <motion.p variants={fadeUp} className="mt-8 max-w-lg text-lg text-text/80 lg:mt-5">
                 {contact.body}
               </motion.p>
 
               {/* Email: big magnetic pill + copy */}
-              <motion.div variants={fadeUp} className="mt-10 flex flex-wrap items-center gap-3">
+              <motion.div variants={fadeUp} className="mt-6 flex flex-wrap items-center gap-2 md:mt-10 md:gap-3 lg:mt-6">
                 <Magnetic strength={0.25}>
                   <a
                     href={`mailto:${contact.email}`}
-                    className="group inline-flex items-center gap-3 rounded-full bg-accent py-4 pl-7 pr-4 text-base font-medium text-bg transition hover:shadow-[var(--accent-glow)] md:text-lg"
+                    className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-accent py-1.5 pl-3.5 pr-2 text-xs font-medium text-bg transition hover:shadow-[var(--accent-glow)] md:gap-3 md:py-4 md:pl-7 md:pr-4 md:text-lg lg:py-1.5"
                   >
                     <span className="break-all">{contact.email}</span>
-                    <span className="grid size-9 place-items-center rounded-full bg-black/25 transition-transform group-hover:rotate-45">
-                      <ArrowUpRight size={18} />
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-black/25 transition-transform group-hover:rotate-45 md:size-9">
+                      <ArrowUpRight className="size-3.5 md:size-[18px]" />
                     </span>
                   </a>
                 </Magnetic>
                 <button
                   onClick={copyEmail}
                   aria-label="Copy email address"
-                  className="glass relative grid size-14 place-items-center rounded-full transition hover:border-white/30"
+                  className="glass relative grid size-11 place-items-center rounded-full transition hover:border-white/30 md:size-14 lg:size-12"
                 >
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span
@@ -112,7 +114,7 @@ export function Contact() {
                       exit={{ scale: 0.4, opacity: 0, rotate: 30 }}
                       transition={{ duration: 0.25 }}
                     >
-                      {copied ? <Check size={18} className="text-accent" /> : <Copy size={18} />}
+                      {copied ? <Check className="size-4 text-accent md:size-[18px]" /> : <Copy className="size-4 md:size-[18px]" />}
                     </motion.span>
                   </AnimatePresence>
                   <AnimatePresence>
@@ -131,18 +133,18 @@ export function Contact() {
               </motion.div>
 
               {/* Socials + local time */}
-              <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
+              <motion.div variants={fadeUp} className="mt-4 grid grid-cols-3 gap-2 md:mt-8 md:flex md:flex-wrap md:gap-3 lg:mt-5 lg:flex-nowrap lg:gap-2">
                 {socials.map(({ label, href, icon: Icon }) => (
                   <Magnetic key={label}>
                     <a
                       href={href}
                       target={href.startsWith("mailto") ? undefined : "_blank"}
                       rel="noreferrer"
-                      className="glass group inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm transition hover:border-accent/60"
+                      className="glass group inline-flex min-h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1.5 text-xs transition hover:border-accent/60 md:w-auto md:gap-2 md:px-5 md:py-3 md:text-sm lg:gap-1.5 lg:px-2.5 lg:py-2 lg:text-xs xl:px-3"
                     >
-                      <Icon size={16} className="text-accent" />
+                      <Icon className="size-3.5 shrink-0 text-accent md:size-4" />
                       {label}
-                      <ArrowUpRight size={14} className="text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-text" />
+                      <ArrowUpRight className="hidden size-3.5 shrink-0 text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-text md:block lg:hidden xl:block" />
                     </a>
                   </Magnetic>
                 ))}
@@ -156,15 +158,23 @@ export function Contact() {
             whileInView={{ opacity: 1, y: 0, rotate: 2 }}
             viewport={inView}
             transition={{ duration: 1.1, ease: easeOutQuint }}
-            className="mx-auto w-full max-w-sm lg:col-span-5"
+            className="mx-auto w-full max-w-sm lg:relative lg:-left-5 lg:col-span-5 xl:-left-8"
           >
             <TiltCard max={8}>
               <div className="glass overflow-hidden rounded-3xl">
                 <div
-                  className="relative aspect-[4/5]"
-                  style={{ background: "radial-gradient(ellipse at 50% 85%, var(--accent-deep), transparent 70%)" }}
+                  className="relative isolate aspect-[4/5] overflow-hidden"
+                  style={{ background: "radial-gradient(ellipse at 50% 68%, var(--accent-deep), transparent 72%)" }}
                 >
-                  <Image src="/portrait.webp" alt={`${profile.name}, looking ahead`} fill sizes="(max-width: 1024px) 80vw, 400px" className="object-cover object-top" />
+                  <div aria-hidden className="contact-portrait-mesh pointer-events-none absolute inset-0" />
+                  <Image
+                    src="/portrait-formal-9f495fda.webp"
+                    alt={`${profile.name} in a suit, adjusting his sunglasses`}
+                    fill
+                    sizes="(max-width: 1024px) 80vw, 400px"
+                    className="object-contain object-bottom [filter:drop-shadow(0_8px_16px_rgb(0_0_0_/0.7))]"
+                  />
+                  <div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-t from-accent-deep/55 via-transparent to-transparent" />
                 </div>
                 <div className="flex items-center justify-between gap-3 border-t border-white/10 p-5">
                   <span className="flex items-center gap-2 text-sm">
@@ -194,7 +204,7 @@ function Footer() {
   return (
     <footer className="mx-auto mt-28 max-w-7xl px-4 sm:px-6 lg:px-8">
       {/* Giant outlined name — letters fill red and jump on hover */}
-      <p aria-hidden className="flex select-none justify-between font-display text-[clamp(3.5rem,17vw,16rem)] uppercase leading-none">
+      <p aria-hidden className="flex select-none justify-between font-display text-[clamp(2.5rem,12vw,5rem)] uppercase leading-none md:text-[clamp(3.5rem,17vw,16rem)]">
         {letters.map((ch, i) =>
           ch === " " ? (
             <span key={i} className="w-[0.25em]" />

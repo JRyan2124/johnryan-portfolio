@@ -38,11 +38,11 @@ export function Experience() {
           className="mt-8 font-display text-[clamp(2.75rem,8vw,7.5rem)] uppercase leading-[0.9]"
         >
           <span className="block overflow-hidden">
-            <motion.span variants={maskReveal} className="block">A creative practice</motion.span>
+            <motion.span variants={maskReveal} className="block">Work</motion.span>
           </span>
           <span className="block overflow-hidden">
             <motion.span variants={maskReveal} className="block">
-              in <span className="font-serif normal-case italic text-accent">motion.</span>
+              & <span className="font-serif normal-case italic text-accent">leadership.</span>
             </motion.span>
           </span>
         </motion.h2>

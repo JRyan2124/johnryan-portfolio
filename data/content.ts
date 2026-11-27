@@ -36,20 +36,24 @@ export const leadership: ExperienceItem[] = [
 
 export type AwardKind = "champion" | "award" | "speaker" | "academic" | "event";
 
-export const awards: { title: string; event: string; date: string; kind: AwardKind }[] = [
+export const awards: { title: string; event: string; date?: string; kind: AwardKind; photos?: string[] }[] = [
   { title: "Top 12 Finalist", event: "Philippine Startup Week — National Flash Pitching for SIW 2027 Indonesia (75+ startups)", date: "Nov 2026", kind: "award" },
   { title: "Startup Exhibitor", event: "Philippine Startup Week 2026, Quezon City — Team VELLA", date: "Nov 2026", kind: "event" },
-  { title: "Champion", event: "KUWENTOLOHIYA Short Video Contest — “Sa Likod ng Maskara”, Marinduque Innovation Fest 2026", date: "Oct 2026", kind: "champion" },
+  { title: "National Exhibitor", event: "DOST LEVEL UP 3.0 · NSTW, General Santos City · Myth Mayhem co-developer, Team Elemento (MarSU)", date: "Nov 2026", kind: "event" },
+  { title: "2nd Runner-Up", event: "eGames Sport Development Challenge · Marinduque Innovation Fest 2026 · Myth Mayhem co-developer, Team Elemento (MarSU)", date: "Oct 2026", kind: "award" },
+  { title: "Regional Champion", event: "DOST-MIMAROPA LEVEL UP 3.0: Esports Game Dev Challenge, Students Category · 1st place, 83.25% · Myth Mayhem co-developer, Team Elemento (MarSU)", date: "Oct 2026", kind: "champion" },
+  { title: "Champion", event: "DOST Kuwentolohiya Short Video Contest — “Sa Likod ng Maskara”, Marinduque Innovation Fest 2026", date: "Oct 2026", kind: "champion" },
   { title: "Resource Speaker", event: "Empowering MIMAROPA Startups — DICT MIMAROPA", date: "Jul 2026", kind: "speaker" },
   { title: "Student Speaker", event: "MarSU SDG Fridays 2026 — Team VELLA, with HCMUT Vietnam", date: "Jul 2026", kind: "speaker" },
   { title: "Best Pitch Presenter", event: "Philippine StartUp Challenge (National) — Clark, Pampanga", date: "Dec 2025", kind: "award" },
   { title: "2nd Runner-Up", event: "Base Hackathon — Game Development", date: "Nov 2025", kind: "award" },
-  { title: "Champion", event: "Philippine StartUp Challenge — MIMAROPA", date: "Oct 2025", kind: "champion" },
-  { title: "Champion", event: "ENEDA National Conference — Product Pitching", date: "Aug 2025", kind: "champion" },
-  { title: "Best in Database Management", event: "Marinduque State University", date: "Jun 2025", kind: "academic" },
+  { title: "Regional Champion", event: "Philippine StartUp Challenge — MIMAROPA", date: "Oct 2025", kind: "champion" },
+  { title: "Champion", event: "ENEDA National Conference — Product Pitching · Red Cross CareConnect", date: "Aug 2025", kind: "champion" },
+  { title: "Best in Database Management", event: "MarSU–CICS · College-level recognition", date: "Jun 2025", kind: "academic" },
+  { title: "Service Award", event: "MarSU–CICS · College-level recognition for accreditation multimedia production", date: "Jun 2025", kind: "award" },
   { title: "1st Runner-Up", event: "Same-Day Video Editing Competition — Best in Video Editing, Best in Picture, Best in Videography", date: "Oct 2024", kind: "award" },
   { title: "3rd Runner-Up", event: "Radio Drama — Music Scorer", date: "Oct 2024", kind: "award" },
-  { title: "Dean’s Lister", event: "Marinduque State University", date: "2023 — Present", kind: "academic" },
+  { title: "Dean’s Lister", event: "MarSU–CICS · College-level recognition", date: "2023 — Present", kind: "academic" },
 ];
 
 export const certifications = [
@@ -67,5 +71,7 @@ export const contact = {
   body: "Whether it’s a thoughtful digital product, a visual story, or a creative collaboration, I’d love to hear what you’re building.",
   email: "rodelasjohnryan@gmail.com",
   github: "https://github.com/JRyan2124",
+  facebook: "https://www.facebook.com/johnryan.p.rodelas/",
+  linkedin: "https://www.linkedin.com/in/john-ryan-rodelas-bb22791a2/",
   timezone: "Asia/Manila",
 };

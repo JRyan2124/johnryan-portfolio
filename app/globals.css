@@ -1,5 +1,45 @@
 @import "tailwindcss";
 
+.contact-portrait-mesh {
+  background: radial-gradient(ellipse at 86% 19%, var(--accent-deep), transparent 58%), var(--bg);
+}
+
+.contact-portrait-mesh::before,
+.contact-portrait-mesh::after {
+  content: "";
+  position: absolute;
+  inset: -24% -38%;
+  filter: blur(11px);
+}
+
+.contact-portrait-mesh::before {
+  rotate: -29deg;
+  background:
+    radial-gradient(ellipse 51% 10% at 48% 49%, var(--accent), transparent 100%),
+    radial-gradient(ellipse 53% 25% at 50% 57%, var(--accent-deep), transparent 100%);
+}
+
+.contact-portrait-mesh::after {
+  rotate: 32deg;
+  background:
+    radial-gradient(ellipse 46% 12% at 45% 33%, color-mix(in srgb, var(--accent-2) 86%, transparent), transparent 100%),
+    radial-gradient(ellipse 36% 20% at 77% 74%, var(--accent-deep), transparent 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-portrait-mesh::before {
+    animation: contact-mesh-drift 7s ease-in-out infinite alternate;
+  }
+  .contact-portrait-mesh::after {
+    animation: contact-mesh-drift 9s ease-in-out infinite alternate-reverse;
+  }
+}
+
+@keyframes contact-mesh-drift {
+  from { transform: translate(-12%, 15%) scale(1); opacity: 0.75; }
+  to { transform: translate(13%, -16%) scale(1.18); opacity: 1; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .about-stats {
     visibility: hidden;
@@ -345,6 +385,28 @@ body {
 .has-custom-cursor input,
 .has-custom-cursor textarea {
   cursor: text;
+}
+
+html:has(#recognition-gallery[open]) {
+  overflow-y: hidden;
+  cursor: auto;
+}
+
+@starting-style {
+  #recognition-gallery[open]::backdrop {
+    background-color: transparent;
+    backdrop-filter: none;
+  }
+}
+
+.has-custom-cursor #recognition-gallery,
+.has-custom-cursor #recognition-gallery * {
+  cursor: auto;
+}
+
+.has-custom-cursor #recognition-gallery button,
+.has-custom-cursor #recognition-gallery button * {
+  cursor: pointer;
 }
 
 /* Film grain: fixed SVG noise for the cinematic feel */

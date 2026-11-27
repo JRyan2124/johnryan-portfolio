@@ -1,7 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { GraduationCap, Medal, Mic, Rocket, Trophy } from "lucide-react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
+import { ChevronLeft, ChevronRight, GraduationCap, ImageIcon, Medal, Mic, Rocket, Trophy, X } from "lucide-react";
+import Image from "next/image";
+import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { CertificateFolder } from "@/components/ui/CertificateFolder";
 import { CountUp } from "@/components/ui/CountUp";
 import { GlowBlobs } from "@/components/ui/GlowBlobs";
@@ -11,6 +13,8 @@ import { about } from "@/data/about";
 import { easeOutQuint, maskReveal, stagger } from "@/lib/motion";
 
 const inView = { once: true, margin: "-100px" } as const;
+const samplePhotos = [about.photo.src, "/about-camera.webp"];
+type Award = (typeof awards)[number];
 const icons: Record<AwardKind, typeof Trophy> = {
   champion: Trophy,
   award: Medal,
@@ -20,6 +24,15 @@ const icons: Record<AwardKind, typeof Trophy> = {
 };
 
 export function Recognition() {
+  const [openAward, setOpenAward] = useState<Award | null>(null);
+  const [scrollingUp, setScrollingUp] = useState(false);
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, "change", (position) => {
+    const previous = scrollY.getPrevious();
+    if (previous !== undefined && position !== previous && position >= 0) {
+      setScrollingUp(position < previous);
+    }
+  });
   const stats = [
     { value: awards.filter((a) => a.kind === "champion").length, label: "Championships" },
     { value: awards.length, label: "Awards & honors" },
@@ -28,7 +41,7 @@ export function Recognition() {
   ];
 
   return (
-    <section id="recognition" className="relative isolate scroll-mt-16 py-24 md:py-32">
+    <section id="recognition" className="relative isolate scroll-mt-16 pb-8 pt-24 md:py-32">
       <GlowBlobs blobs={[{ x: "55%", y: "5%", size: 520 }, { x: "-10%", y: "55%", size: 460, delay: 4 }, { x: "60%", y: "80%", size: 420, delay: 8 }]} />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -41,11 +54,11 @@ export function Recognition() {
           className="mt-8 font-display text-[clamp(2.75rem,8vw,7.5rem)] uppercase leading-[0.9]"
         >
           <span className="block overflow-hidden">
-            <motion.span variants={maskReveal} className="block">Work, leadership</motion.span>
+            <motion.span variants={maskReveal} className="block">Awards</motion.span>
           </span>
           <span className="block overflow-hidden">
             <motion.span variants={maskReveal} className="block">
-              & <span className="font-serif normal-case italic text-accent">recognition.</span>
+              & <span className="font-serif normal-case italic text-accent">milestones.</span>
             </motion.span>
           </span>
         </motion.h2>
@@ -71,48 +84,90 @@ export function Recognition() {
         </dl>
 
         {/* Bento of awards */}
-        <ul className="mt-10 grid grid-flow-dense grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ul
+          aria-label="Awards and milestones"
+          className="relative isolate mt-10 flex flex-col gap-2 pb-12 md:grid md:grid-flow-dense md:grid-cols-2 md:gap-3 md:pb-0 lg:grid-cols-4"
+        >
           {awards.map((a, i) => {
             const Icon = icons[a.kind];
             const champ = a.kind === "champion";
+            const wide = a.title === "Dean’s Lister";
+            const key = a.title + a.event;
+            const cover = a.photos?.[0];
             return (
               <motion.li
-                key={a.title + a.event}
+                key={key}
                 initial={{ opacity: 0, y: 40, rotate: i % 2 ? 1.5 : -1.5 }}
                 whileInView={{ opacity: 1, y: 0, rotate: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
                 transition={{ duration: 0.7, ease: easeOutQuint, delay: (i % 4) * 0.06 }}
-                whileHover={{ y: -6 }}
-                className={`group relative overflow-hidden rounded-2xl p-5 ${
+                style={{ "--award-stack-offset": `${i * 2}px` } as CSSProperties}
+                className={`group relative min-w-0 overflow-hidden rounded-2xl p-4 max-md:bg-surface! md:p-5 ${scrollingUp ? "" : "max-md:motion-safe:sticky max-md:motion-safe:top-[calc(4.5rem+var(--award-stack-offset))]"} ${
                   champ
                     ? "glass border-accent/40 [background:linear-gradient(150deg,color-mix(in_srgb,var(--accent)_38%,transparent),color-mix(in_srgb,var(--accent-deep)_60%,transparent))] sm:col-span-2"
                     : "glass"
-                }`}
+                } ${wide ? "lg:col-span-full lg:grid lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-6 lg:py-3" : ""}`}
               >
                 {/* Shine sweep on hover */}
                 <span
                   aria-hidden
                   className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/15 to-transparent opacity-0 transition-all duration-700 group-hover:left-[120%] group-hover:opacity-100"
                 />
-                <div className="flex items-start justify-between gap-4">
+                <div className={`flex items-start justify-between gap-4 ${wide ? "lg:items-center" : ""}`}>
                   <span
                     className={`grid size-11 place-items-center rounded-xl ${champ ? "bg-accent text-bg" : "bg-white/5 text-accent"}`}
                   >
                     <Icon size={20} strokeWidth={1.7} />
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted">{a.date}</span>
+                  <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.15em] text-muted">
+                    {a.date}
+                    <ImageIcon aria-hidden size={13} className="text-accent" />
+                    <span className="text-accent md:hidden">Tap to view</span>
+                  </span>
                 </div>
-                <p className={`mt-6 font-display uppercase leading-none ${champ ? "text-4xl md:text-5xl" : "text-2xl"}`}>
+                <p className={`mt-6 font-display uppercase leading-none ${champ ? "text-4xl md:text-5xl" : "text-2xl"} ${wide ? "lg:mt-0" : ""}`}>
                   {a.title}
                 </p>
-                <p className="mt-2 text-sm leading-snug text-text/70">{a.event}</p>
+                <p className={`mt-2 text-sm leading-snug text-text/70 ${wide ? "lg:mt-0 lg:text-right lg:transition-transform lg:duration-300 lg:group-hover:-translate-x-28 motion-reduce:transition-none" : ""}`}>{a.event}</p>
+                <button
+                  type="button"
+                  aria-label={`Open ${cover ? "photo" : "sample photo"} gallery for ${a.title}, ${a.event}`}
+                  aria-haspopup="dialog"
+                  onClick={() => setOpenAward(a)}
+                  className="absolute inset-0 z-20 rounded-2xl focus-visible:outline-offset-[-3px]"
+                />
+                <div
+                  aria-hidden
+                  className={`pointer-events-none absolute inset-0 z-10 overflow-hidden bg-surface-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none ${wide ? "lg:hidden" : ""}`}
+                >
+                  <Image
+                    src={cover ?? samplePhotos[0]}
+                    alt=""
+                    fill
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 48vw, 35vw"
+                    className="scale-90 object-cover object-[center_32%] transition-transform duration-500 group-hover:scale-100 motion-reduce:scale-100 motion-reduce:transition-none"
+                  />
+                  <div className="absolute inset-0 bg-linear-to-t from-bg via-accent-deep/65 to-transparent" />
+                  {!cover && <span className="absolute right-3 top-3 rounded-full bg-bg/90 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-text">Sample photo</span>}
+                  <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-bg via-bg/90 to-transparent px-4 pb-4 pt-5">
+                    <p className="font-display text-xl uppercase leading-tight text-text">{a.title}</p>
+                    <p className="mt-1 text-xs leading-snug text-text/95">{a.event}</p>
+                  </div>
+                </div>
+                {wide && (
+                  <div aria-hidden className="pointer-events-none absolute inset-y-1.5 right-2 hidden w-28 overflow-hidden rounded-lg bg-accent-deep/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none lg:block">
+                    <Image src={cover ?? samplePhotos[0]} alt="" fill sizes="112px" className="scale-95 object-cover object-[center_28%] transition-transform duration-500 group-hover:scale-100 motion-reduce:scale-100 motion-reduce:transition-none" />
+                    {!cover && <span className="absolute bottom-1 right-1 rounded bg-bg/90 px-1.5 py-0.5 font-mono text-[8px] uppercase text-text">Sample</span>}
+                  </div>
+                )}
               </motion.li>
             );
           })}
         </ul>
+        {openAward && <AwardGallery award={openAward} onClose={() => setOpenAward(null)} />}
 
         {/* Certificates folder */}
-        <div className="mt-24 grid items-center gap-10 lg:grid-cols-12">
+        <div className="mt-10 grid items-center gap-3 md:mt-24 md:gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <h3 className="font-display text-4xl uppercase leading-none md:text-5xl">
               Certifications <span className="font-serif normal-case italic text-accent">& training</span>
@@ -134,5 +189,144 @@ export function Recognition() {
         </div>
       </div>
     </section>
+  );
+}
+
+function AwardGallery({ award, onClose }: { award: Award; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const touchStart = useRef<number | null>(null);
+  const [index, setIndex] = useState(0);
+  const [closing, setClosing] = useState(false);
+  const reduce = useReducedMotion();
+  const photos = award.photos?.length ? award.photos : samplePhotos;
+  const isSample = photos === samplePhotos;
+  const move = (direction: number) => setIndex((current) => (current + direction + photos.length) % photos.length);
+  const requestClose = () => {
+    if (reduce) dialogRef.current?.close();
+    else setClosing(true);
+  };
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+
+  return (
+    <motion.dialog
+      id="recognition-gallery"
+      ref={dialogRef}
+      initial={reduce ? false : { opacity: 0, scale: 0.97, y: 12 }}
+      animate={closing ? { opacity: 0, scale: 0.97, y: 8 } : { opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: reduce ? 0 : closing ? 0.3 : 0.48, ease: easeOutQuint }}
+      onAnimationComplete={() => {
+        if (closing) dialogRef.current?.close();
+      }}
+      aria-labelledby="award-gallery-title"
+      aria-describedby="award-gallery-event"
+      onClose={onClose}
+      onCancel={(event) => {
+        event.preventDefault();
+        requestClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) requestClose();
+      }}
+      onKeyDown={(event) => {
+        if (photos.length < 2) return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          move(event.key === "ArrowLeft" ? -1 : 1);
+        }
+      }}
+      className={`m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-3xl overflow-y-auto rounded-2xl border p-0 text-text transition-[background-color,border-color] duration-300 backdrop:transition-[background-color,backdrop-filter] backdrop:duration-300 ${closing ? "border-transparent bg-transparent backdrop:bg-bg/0 backdrop:backdrop-blur-none" : "border-accent/30 bg-surface backdrop:bg-bg/85 backdrop:backdrop-blur-md"}`}
+    >
+      <div>
+        <header className="flex items-start justify-between gap-3 bg-linear-to-r from-accent-deep/75 to-surface px-4 py-3 sm:px-5">
+          <div>
+            <h3 id="award-gallery-title" className="font-display text-2xl uppercase">{award.title}</h3>
+            <p id="award-gallery-event" className="text-sm text-muted">{award.event}</p>
+          </div>
+          <button type="button" aria-label="Close gallery" onClick={requestClose} className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-text hover:border-accent">
+            <X aria-hidden size={19} />
+          </button>
+        </header>
+        <div
+          className="relative h-[min(60dvh,34rem)] touch-pan-y overflow-hidden bg-bg"
+          onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }}
+          onTouchCancel={() => { touchStart.current = null; }}
+          onTouchEnd={(event) => {
+            if (photos.length < 2) return;
+            const end = event.changedTouches[0]?.clientX;
+            const start = touchStart.current;
+            touchStart.current = null;
+            if (start !== null && end !== undefined && Math.abs(end - start) > 45) move(end < start ? 1 : -1);
+          }}
+        >
+          <GalleryPhoto
+            key={index}
+            src={photos[index]}
+            alt={isSample ? "Sample photo" : `${award.event}, photo ${index + 1}`}
+          />
+          {isSample && <span className="absolute right-3 top-3 rounded-full border border-line bg-bg/90 px-3 py-1 font-mono text-[10px] uppercase tracking-wider">Sample photo</span>}
+        </div>
+        {photos.length > 1 && (
+          <div className="flex items-center justify-between px-4 py-2">
+            <button type="button" aria-label="Previous photo" onClick={() => move(-1)} className="grid size-11 place-items-center rounded-full border border-line text-accent hover:border-accent"><ChevronLeft aria-hidden size={20} /></button>
+            <p aria-live="polite" className="font-mono text-xs tabular-nums text-muted">{index + 1} / {photos.length}</p>
+            <button type="button" aria-label="Next photo" onClick={() => move(1)} className="grid size-11 place-items-center rounded-full border border-line text-accent hover:border-accent"><ChevronRight aria-hidden size={20} /></button>
+          </div>
+        )}
+      </div>
+    </motion.dialog>
+  );
+}
+
+function GalleryPhoto({ src, alt }: { src: string; alt: string }) {
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const reduce = useReducedMotion();
+  const ready = status === "ready";
+  const scanDuration = 0.82;
+  const scanDelay = 0.12;
+
+  return (
+    <>
+      {status === "error" && (
+        <p className="absolute inset-0 grid place-items-center text-sm text-muted">Photo unavailable</p>
+      )}
+      <motion.div
+        initial={false}
+        animate={{
+          opacity: ready || !reduce ? 1 : 0,
+          clipPath: ready || reduce ? "inset(0% 0% 0% 0%)" : "inset(0% 0% 100% 0%)",
+        }}
+        transition={{ delay: reduce ? 0 : scanDelay, duration: reduce ? 0 : scanDuration, ease: easeOutQuint }}
+        className="absolute inset-0"
+      >
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          loading="eager"
+          sizes="(max-width: 768px) 95vw, 768px"
+          className="object-contain"
+          onLoad={() => setStatus("ready")}
+          onError={() => setStatus("error")}
+        />
+      </motion.div>
+      {ready && !reduce && (
+        <motion.span
+          aria-hidden
+          initial={{ top: "0%", opacity: 0 }}
+          animate={{ top: "100%", opacity: [0, 1, 1, 0] }}
+          transition={{
+            top: { delay: scanDelay, duration: scanDuration, ease: easeOutQuint },
+            opacity: { delay: scanDelay, duration: scanDuration, times: [0, 0.08, 0.85, 1] },
+          }}
+          className="pointer-events-none absolute inset-x-3 h-px bg-accent shadow-[0_0_8px_2px_var(--accent)]"
+        >
+          <span className="absolute inset-x-0 bottom-0 h-9 bg-linear-to-t from-accent/25 to-transparent" />
+        </motion.span>
+      )}
+    </>
   );
 }

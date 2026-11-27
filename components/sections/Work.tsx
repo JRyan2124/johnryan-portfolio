@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { ArrowUpRight, Award, Download, Play } from "lucide-react";
+import { ArrowUpRight, Award, Download, Gamepad2, Play } from "lucide-react";
 import Image from "next/image";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
@@ -137,7 +137,7 @@ function ProjectCard({
                 <span className="ml-1 min-w-0 truncate rounded-full bg-white/5 px-3 py-1 font-mono text-[10px] text-muted sm:ml-3">
                   {project.visual.kind === "presentation"
                     ? "PowerPoint presentation"
-                    : project.links[0]?.href.replace(/^https?:\/\//, "")}
+                    : project.links[0]?.href.replace(/^https?:\/\//, "") ?? "Game preview"}
                 </span>
               </div>
               <div className="relative aspect-video overflow-hidden lg:[transform:translateZ(40px)]">
@@ -162,7 +162,7 @@ function ProjectCard({
                       <Play size={20} className="translate-x-0.5" fill="currentColor" />
                     </span>
                   </a>
-                ) : (
+                ) : project.visual.kind === "presentation" ? (
                   <a
                     href={project.visual.href}
                     download
@@ -181,6 +181,12 @@ function ProjectCard({
                       PowerPoint
                     </span>
                   </a>
+                ) : project.visual.cover ? (
+                  <Image src={project.visual.cover} alt={`${project.name} game preview`} fill sizes="(max-width: 1024px) 90vw, 55vw" className="object-contain" />
+                ) : (
+                  <div className="grid h-full place-items-center bg-radial from-accent-deep to-bg">
+                    <Gamepad2 aria-hidden className="size-14 text-accent/80" strokeWidth={1.2} />
+                  </div>
                 )}
               </div>
             </div>
