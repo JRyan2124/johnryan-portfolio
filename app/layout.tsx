@@ -36,7 +36,8 @@ export const viewport: Viewport = { themeColor: "#061012" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    // Extensions can inject attributes on the root element before hydration.
+    <html lang="en" suppressHydrationWarning>
       <body
         // Extensions such as Grammarly can add body attributes before React hydrates.
         suppressHydrationWarning

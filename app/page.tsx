@@ -17,7 +17,7 @@ export default function Home() {
       <main>
         <Hero />
         {/* Scroll-reactive band of roles between the hero and the rest of the page */}
-        <div className="relative z-40 -mt-16 overflow-x-clip pb-10 pt-6 md:z-10 md:-my-4 md:py-10">
+        <div className="relative z-40 -mt-16 overflow-x-clip pb-10 pt-6 md:z-10 md:mt-0 md:pt-0">
           <VelocityMarquee words={roles} />
         </div>
         <About />

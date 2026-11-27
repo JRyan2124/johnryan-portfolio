@@ -4,13 +4,13 @@ export const about = {
   fullName: "John Ryan Palatino Rodelas",
   // Rendered as: TECHNOLOGY WITH A <storyteller's> EYE.
   headline: { before: "Technology with a", highlight: "storyteller’s", after: "eye." },
-  // Transparent PNG source in assets-src/about-camera-source.png
   photo: {
-    src: "/about-camera.webp",
+    src: "/about-camera-merge-44bbf501.webp",
     alt: "John Ryan holding a Panasonic video camera, wearing the InFocus media team polo",
-    aspect: "1000 / 1202",
+    aspect: "1072 / 1200",
     caption: "InFocus · Media",
   },
+  shortBio: "I’m John Ryan Palatino Rodelas. I design digital experiences, build software, and tell stories through video.",
   bio: [
     "I’m John Ryan Palatino Rodelas. I work at the intersection of software development, design, and multimedia storytelling. I enjoy turning complex ideas into digital experiences and visuals that feel clear, thoughtful, and engaging.",
     "I’m pursuing a Bachelor of Science in Information Technology, majoring in Software Development at Marinduque State University. Alongside my studies, I take on freelance design and multimedia work and contribute to academic and institutional productions.",

@@ -197,7 +197,10 @@ export function Hero() {
             <filter id="hero-portrait-outline" colorInterpolationFilters="sRGB">
               <feMorphology in="SourceAlpha" operator="erode" radius="1" result="inner" />
               <feComposite in="SourceAlpha" in2="inner" operator="out" result="edge" />
-              <feFlood floodColor="var(--accent)" />
+              <feFlood
+                floodColor="var(--accent)"
+                className="max-md:[flood-color:color-mix(in_srgb,var(--accent)_45%,var(--accent-deep))]"
+              />
               <feComposite in2="edge" operator="in" />
               <feComposite in2="SourceGraphic" operator="atop" />
             </filter>
@@ -209,7 +212,7 @@ export function Hero() {
           fill
           priority
           sizes="(max-width: 768px) 80vw, 50vw"
-          className="object-contain object-bottom [filter:url(#hero-portrait-outline)_drop-shadow(0_0_2px_color-mix(in_srgb,var(--accent)_30%,transparent))_drop-shadow(0_0_12px_color-mix(in_srgb,var(--accent)_18%,transparent))]"
+          className="object-contain object-bottom [filter:url(#hero-portrait-outline)_drop-shadow(0_0_7px_color-mix(in_srgb,var(--accent)_26%,transparent))] md:[filter:url(#hero-portrait-outline)_drop-shadow(0_0_2px_color-mix(in_srgb,var(--accent)_30%,transparent))_drop-shadow(0_0_12px_color-mix(in_srgb,var(--accent)_18%,transparent))]"
         />
         {/* Small lens follows the cursor and shows the robot underneath; fades back right away */}
         <ScratchReveal src={profile.portraitRobot} pointerRegion={ref} />

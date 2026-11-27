@@ -34,7 +34,7 @@ export function CameraPortrait({ src, alt, aspect, caption }: Props) {
   const rotateY = useTransform(sx, [0, 1], reduce ? [0, 0] : [-7, 7]);
   const rotateX = useTransform(sy, [0, 1], reduce ? [0, 0] : [5, -5]);
 
-  const fade = "linear-gradient(to bottom, black 70%, transparent 98%)";
+  const fade = "linear-gradient(to bottom, black 87%, transparent 100%)";
   const subjectMask = `url(${src})`;
 
   return (
@@ -67,38 +67,48 @@ export function CameraPortrait({ src, alt, aspect, caption }: Props) {
       />
 
       <motion.div style={{ y, rotateX, rotateY, transformStyle: "preserve-3d" }} className="relative">
-        <div className="relative" style={{ aspectRatio: aspect, maskImage: fade, WebkitMaskImage: fade }}>
-          <Image
-            src={src}
-            alt={alt}
-            fill
-            sizes="(max-width: 768px) 90vw, 40vw"
-            className="object-contain [filter:drop-shadow(0_30px_60px_rgba(0,0,0,0.55))_saturate(1.05)]"
-          />
-          {/* Light sweep, clipped to the subject's own shape */}
-          {!reduce && (
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 overflow-hidden"
-              style={{
-                maskImage: subjectMask,
-                WebkitMaskImage: subjectMask,
-                maskSize: "contain",
-                WebkitMaskSize: "contain",
-                maskRepeat: "no-repeat",
-                WebkitMaskRepeat: "no-repeat",
-                maskPosition: "center",
-                WebkitMaskPosition: "center",
-              }}
-            >
-              <motion.span
-                className="absolute inset-y-[-20%] w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent mix-blend-overlay"
-                initial={{ left: "-40%" }}
-                animate={{ left: ["-40%", "130%"] }}
-                transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 4.5, ease: "easeInOut" }}
-              />
-            </div>
-          )}
+        <div className="relative isolate" style={{ aspectRatio: aspect, maskImage: fade }}>
+          <div aria-hidden className="camera-portrait-grid pointer-events-none absolute inset-0" />
+          <div aria-hidden className="camera-portrait-orbit pointer-events-none absolute inset-x-[2%] top-[42%] h-[33%] -rotate-[25deg] rounded-[50%]" />
+          <div className="absolute inset-y-0 inset-x-[3%]">
+            <Image
+              src={src}
+              alt={alt}
+              fill
+              sizes="(max-width: 768px) 90vw, 40vw"
+              className="object-contain saturate-[1.05]"
+            />
+            {/* Light sweep, clipped to the subject's own shape */}
+            {!reduce && (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 overflow-hidden"
+                style={{
+                  maskImage: subjectMask,
+                  WebkitMaskImage: subjectMask,
+                  maskSize: "contain",
+                  WebkitMaskSize: "contain",
+                  maskRepeat: "no-repeat",
+                  WebkitMaskRepeat: "no-repeat",
+                  maskPosition: "center",
+                  WebkitMaskPosition: "center",
+                }}
+              >
+                <motion.span
+                  className="absolute inset-y-[-20%] w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent mix-blend-overlay"
+                  initial={{ left: "-40%" }}
+                  animate={{ left: ["-40%", "130%"] }}
+                  transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 4.5, ease: "easeInOut" }}
+                />
+              </div>
+            )}
+          </div>
+          <div aria-hidden className="camera-portrait-mist pointer-events-none absolute inset-x-0 bottom-[4%] h-[34%]" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-[9%] top-[52%] h-[26%] -rotate-[25deg]">
+            <span className="camera-orbit-trail absolute inset-0 rounded-[50%]" />
+            <span className="camera-orbit-spark absolute left-0 top-0 size-1.5 rounded-full" />
+            <span className="camera-orbit-spark absolute left-0 top-0 size-1 rounded-full" />
+          </div>
         </div>
 
         {/* Viewfinder overlay */}

@@ -1,5 +1,89 @@
 @import "tailwindcss";
 
+@media (prefers-reduced-motion: no-preference) {
+  .about-stats {
+    visibility: hidden;
+  }
+
+  .about-stats-ready {
+    animation: about-stats-reveal 350ms ease-out var(--about-mobile-typing-duration) forwards;
+  }
+
+  @media (width >= 48rem) {
+    .about-stats-ready {
+      animation-delay: var(--about-desktop-typing-duration);
+    }
+  }
+}
+
+@keyframes about-stats-reveal {
+  from { visibility: visible; opacity: 0; transform: translateY(8px); }
+  to { visibility: visible; opacity: 1; transform: translateY(0); }
+}
+
+.camera-portrait-grid {
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse, black, transparent 72%);
+  opacity: 0.55;
+}
+
+.camera-portrait-orbit {
+  border-bottom: 2px solid var(--accent);
+  border-right: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 9px 18px -12px var(--accent), inset 0 -10px 18px -16px var(--accent);
+  animation: camera-orbit-glow 5s ease-in-out infinite alternate;
+}
+
+.camera-portrait-mist {
+  background:
+    radial-gradient(ellipse at 28% 70%, color-mix(in srgb, var(--accent) 27%, transparent), transparent 54%),
+    radial-gradient(ellipse at 72% 44%, color-mix(in srgb, var(--accent) 19%, transparent), transparent 51%);
+  mix-blend-mode: screen;
+  animation: camera-orbit-glow 7s ease-in-out infinite alternate-reverse;
+}
+
+.camera-orbit-trail {
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 72%, transparent);
+  box-shadow: 0 7px 16px -12px var(--accent);
+  animation: camera-trail-pulse 3.5s ease-in-out infinite alternate;
+}
+
+.camera-orbit-spark {
+  background: color-mix(in srgb, var(--accent) 55%, var(--text));
+  box-shadow: 0 0 8px 2px var(--accent);
+  offset-path: ellipse(50% 50% at 50% 50%);
+  animation: camera-spark-orbit 9s linear infinite;
+}
+
+.camera-orbit-spark + .camera-orbit-spark {
+  animation-delay: -4.3s;
+}
+
+@keyframes camera-trail-pulse {
+  from { opacity: 0.32; }
+  to { opacity: 0.82; }
+}
+
+@keyframes camera-spark-orbit {
+  0% { offset-distance: 0%; opacity: 0; }
+  12%, 38% { opacity: 1; }
+  52%, 100% { opacity: 0; }
+  100% { offset-distance: 100%; }
+}
+
+@keyframes camera-orbit-glow {
+  from { transform: translateY(5%); opacity: 0.55; }
+  to { transform: translateY(-5%); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camera-portrait-orbit, .camera-portrait-mist, .camera-orbit-trail { animation: none; }
+  .camera-orbit-spark { display: none; }
+}
+
 .carousel-mesh {
   animation-delay: inherit;
   background:

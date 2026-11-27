@@ -65,7 +65,7 @@ function Row({ words, baseVelocity, outline }: { words: string[]; baseVelocity: 
 export function VelocityMarquee({ words }: { words: string[] }) {
   const half = Math.ceil(words.length / 2);
   return (
-    <div aria-hidden className="relative -rotate-2 border-y border-white/10 bg-surface/60 py-4 backdrop-blur-sm md:py-5">
+    <div aria-hidden className="relative border-y border-white/10 bg-surface/60 py-4 backdrop-blur-sm max-md:-rotate-2 md:py-5">
       <Row words={words.slice(0, half)} baseVelocity={-0.9} />
       <Row words={words.slice(half)} baseVelocity={0.9} outline />
     </div>
