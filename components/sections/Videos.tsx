@@ -1,13 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { Award, Clock, MonitorPlay, Play, X } from "lucide-react";
+import { ArrowUpRight, Award, Clock, MonitorPlay, Play, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GlowBlobs } from "@/components/ui/GlowBlobs";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Thumb } from "@/components/ui/Thumb";
-import { profile, type Video, type VideoCategory, videoCategories, videos, youtubeEmbed } from "@/data/profile";
+import { profile, type Video, type VideoCategory, videoCategories, videos, youtubeEmbed, youtubeUrl } from "@/data/profile";
 import { easeOutQuint, maskReveal, stagger } from "@/lib/motion";
 
 const inView = { once: true, margin: "-100px" } as const;
@@ -290,6 +290,7 @@ function VideoModal({ video, onClose }: { video: Video; onClose: () => void }) {
           <iframe
             src={youtubeEmbed(video.youtubeId)}
             title={video.title}
+            referrerPolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
             className="absolute inset-0 h-full w-full"
@@ -301,6 +302,9 @@ function VideoModal({ video, onClose }: { video: Video; onClose: () => void }) {
             <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.15em] text-muted">
               {video.category} · {video.duration}
             </p>
+            <a href={youtubeUrl(video.youtubeId)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-accent hover:underline">
+              Watch on YouTube <ArrowUpRight aria-hidden size={13} />
+            </a>
           </div>
           <button
             ref={closeRef}

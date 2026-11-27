@@ -10,7 +10,7 @@ export function GlowBlobs({ blobs }: { blobs: Blob[] }) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden md:block"
       // Fade the top and bottom so the light never shows a hard edge at section boundaries.
       style={{
         maskImage: "linear-gradient(to bottom, transparent, black 18%, black 82%, transparent)",

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { profile } from "@/data/profile";
 import { easeOutQuint } from "@/lib/motion";
 
@@ -16,8 +16,18 @@ export function IntroProvider({ children }: { children: React.ReactNode }) {
   // pending: server render / before we know (plain black cover, no flash of the page)
   // play: run the preloader; off: gone (instantly when skipped, with the curtain when played)
   const [mode, setMode] = useState<"pending" | "play" | "off">("pending");
+  const initialized = useRef(false);
+  const finish = useCallback(() => {
+    try {
+      sessionStorage.setItem(SEEN_KEY, "1");
+    } catch {}
+    setMode("off");
+    setReady(true);
+  }, []);
 
   useEffect(() => {
+    if (initialized.current) return;
+    initialized.current = true;
     // Skip the intro for reduced motion, and after it has played once this session.
     let seen = false;
     try {
@@ -28,17 +38,21 @@ export function IntroProvider({ children }: { children: React.ReactNode }) {
       setMode("off");
       setReady(true);
     } else {
+      // If a mobile browser reloads before the curtain finishes, skip it on the next load.
+      if (window.matchMedia("(width < 48rem)").matches) {
+        try {
+          sessionStorage.setItem(SEEN_KEY, "1");
+        } catch {}
+      }
       setMode("play");
     }
   }, []);
 
-  const finish = () => {
-    try {
-      sessionStorage.setItem(SEEN_KEY, "1");
-    } catch {}
-    setMode("off");
-    setReady(true);
-  };
+  useEffect(() => {
+    if (mode !== "play" || !window.matchMedia("(width < 48rem)").matches) return;
+    const timeout = window.setTimeout(finish, 2400);
+    return () => window.clearTimeout(timeout);
+  }, [finish, mode]);
 
   return (
     <IntroContext.Provider value={{ ready }}>
@@ -59,14 +73,18 @@ function Preloader({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     const prev = document.body.style.overflow;
+    let doneTimeout: number | undefined;
     document.body.style.overflow = "hidden";
     const controls = animate(progress, 100, {
       duration: 1.6,
       ease: [0.65, 0, 0.35, 1],
-      onComplete: () => setTimeout(() => doneRef.current(), 250),
+      onComplete: () => {
+        doneTimeout = window.setTimeout(() => doneRef.current(), 250);
+      },
     });
     return () => {
       controls.stop();
+      window.clearTimeout(doneTimeout);
       document.body.style.overflow = prev;
     };
   }, [progress]);
