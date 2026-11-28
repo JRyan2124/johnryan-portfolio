@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useHydratedReducedMotion } from "@/lib/useHydratedReducedMotion";
 import { useEffect, useState } from "react";
 import { easeOutQuint } from "@/lib/motion";
 
@@ -9,7 +10,7 @@ type Props = { words: string[]; interval?: number; className?: string };
 // Slot-machine style vertical roll through a list of words.
 export function RollingText({ words, interval = 2200, className }: Props) {
   const [index, setIndex] = useState(0);
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
 
   useEffect(() => {
     const id = setInterval(() => setIndex((i) => (i + 1) % words.length), interval);

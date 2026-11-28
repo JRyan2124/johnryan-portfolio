@@ -7,7 +7,7 @@ export type Project = {
   status: string;
   summary: string;
   highlights: string[];
-  visual: { kind: "video"; youtubeId: string } | { kind: "presentation"; cover: string; href: string } | { kind: "image"; cover?: string };
+  visual: { kind: "video"; youtubeId: string; cover?: string } | { kind: "presentation"; cover: string; href: string } | { kind: "image"; cover?: string };
   links: { label: string; href: string }[];
 };
 
@@ -24,11 +24,11 @@ export const projects: Project[] = [
       "Best Pitch Presenter — Philippine StartUp Challenge (National)",
       "Top 12 Finalist — Philippine Startup Week 2026",
     ],
-    visual: { kind: "video", youtubeId: "vDgowMiQo1Q" },
+    visual: { kind: "video", youtubeId: "vDgowMiQo1Q", cover: "/vella-cover.webp" },
     links: [
       { label: "Visit beta", href: "https://vella-savinglives.com" },
       { label: "Watch pitch", href: "https://www.youtube.com/watch?v=k2f1zzw28g0" },
-      { label: "VELLA on Facebook", href: "https://www.facebook.com/vella.savinglives" },
+      { label: "Facebook", href: "https://www.facebook.com/vella.savinglives" },
     ],
   },
   {

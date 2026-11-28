@@ -5,11 +5,11 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
+import { useHydratedReducedMotion } from "@/lib/useHydratedReducedMotion";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CurvedCarousel } from "@/components/ui/CurvedCarousel";
@@ -68,7 +68,7 @@ function NeonWireWord({ word }: { word: string }) {
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const { ready } = useIntro();
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
 
   // Depth parallax: name drifts faster than the portrait.

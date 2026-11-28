@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useInView } from "framer-motion";
+import { useHydratedReducedMotion } from "@/lib/useHydratedReducedMotion";
 import { ChevronLeft, ChevronRight, Code2, Film, LayoutTemplate, Network, Palette, PenTool, Rocket, ScanSearch, SlidersHorizontal, Wrench, Workflow } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GlowBlobs } from "@/components/ui/GlowBlobs";
@@ -21,7 +22,7 @@ function MobileSkillCarousel() {
   const [interacted, setInteracted] = useState(false);
   const track = useRef<HTMLUListElement>(null);
   const direction = useRef(1);
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   const visible = useInView(track, { amount: 0.5 });
 
   useEffect(() => {
@@ -100,7 +101,7 @@ function MobileSkillCarousel() {
 
 export function Skills() {
   const [filter, setFilter] = useState<(typeof skillFilters)[number]>("All");
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   const shown = capabilities.filter((c) => filter === "All" || c.category === filter);
 
   return (

@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { useHydratedReducedMotion } from "@/lib/useHydratedReducedMotion";
 import { useRef } from "react";
 
 type Props = { children: React.ReactNode; className?: string; max?: number };
@@ -8,7 +9,7 @@ type Props = { children: React.ReactNode; className?: string; max?: number };
 // 3D tilt toward the cursor with a moving glare highlight. Mouse only.
 export function TiltCard({ children, className, max = 10 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
   const sx = useSpring(px, { stiffness: 200, damping: 20 });

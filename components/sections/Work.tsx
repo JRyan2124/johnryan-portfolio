@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useHydratedReducedMotion } from "@/lib/useHydratedReducedMotion";
 import { ArrowUpRight, Award, Download, Gamepad2, Play } from "lucide-react";
 import Image from "next/image";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
@@ -90,7 +91,8 @@ function ProjectCard({
   progress: MotionValue<number>;
 }) {
   const desktop = useIsDesktop();
-  const reduce = useReducedMotion();
+  const compactLinks = project.links.length > 2;
+  const reduce = useHydratedReducedMotion();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLElement>(null);
 
@@ -150,13 +152,23 @@ function ProjectCard({
                     aria-label={`Watch ${project.name} video`}
                     className="group block h-full w-full"
                   >
-                    <Thumb
-                      id={project.visual.youtubeId}
-                      hd
-                      alt={`${project.name} preview`}
-                      sizes="(max-width: 1024px) 90vw, 55vw"
-                      className="object-cover transition duration-700 group-hover:scale-105"
-                    />
+                    {project.visual.cover ? (
+                      <Image
+                        src={project.visual.cover}
+                        alt={`${project.name} preview`}
+                        fill
+                        sizes="(max-width: 1024px) 90vw, 55vw"
+                        className="object-cover transition duration-700 group-hover:scale-105"
+                      />
+                    ) : (
+                      <Thumb
+                        id={project.visual.youtubeId}
+                        hd
+                        alt={`${project.name} preview`}
+                        sizes="(max-width: 1024px) 90vw, 55vw"
+                        className="object-cover transition duration-700 group-hover:scale-105"
+                      />
+                    )}
                     <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                     <span className="glass absolute bottom-4 left-4 grid size-14 place-items-center rounded-full transition group-hover:scale-110 group-hover:bg-accent">
                       <Play size={20} className="translate-x-0.5" fill="currentColor" />
@@ -226,19 +238,19 @@ function ProjectCard({
               ))}
             </motion.ul>
             {project.links.length > 0 && (
-              <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
+              <motion.div variants={fadeUp} className={`mt-8 flex flex-wrap ${compactLinks ? "gap-1.5 sm:gap-2" : "gap-3"}`}>
                 {project.links.map((l, li) => (
                   <Magnetic key={l.href}>
                     <a
                       href={l.href}
                       target="_blank"
                       rel="noreferrer"
-                      className={`group inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm transition ${
+                      className={`group inline-flex items-center whitespace-nowrap rounded-full transition ${compactLinks ? "gap-1 px-2 py-2 text-xs sm:px-3" : "gap-2 px-5 py-2.5 text-sm"} ${
                         li === 0 ? "bg-accent text-bg hover:shadow-[var(--accent-glow)]" : "glass text-text hover:border-white/30"
                       }`}
                     >
                       {l.label}
-                      <ArrowUpRight size={15} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                      <ArrowUpRight size={compactLinks ? 12 : 15} className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                     </a>
                   </Magnetic>
                 ))}

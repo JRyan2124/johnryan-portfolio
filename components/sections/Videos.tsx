@@ -1,26 +1,91 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { useHydratedReducedMotion } from "@/lib/useHydratedReducedMotion";
 import { ArrowUpRight, Award, Clock, MonitorPlay, Play, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { GlowBlobs } from "@/components/ui/GlowBlobs";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Thumb } from "@/components/ui/Thumb";
-import { profile, type Video, type VideoCategory, videoCategories, videos, youtubeEmbed, youtubeUrl } from "@/data/profile";
+import { facebookEmbed, facebookVideos, profile, type MobileVideoCategory, type PortfolioVideo, type Video, type VideoCategory, videoCategories, videoList, videos, youtubeEmbed, youtubeUrl } from "@/data/profile";
 import { easeOutQuint, maskReveal, stagger } from "@/lib/motion";
 
 const inView = { once: true, margin: "-100px" } as const;
 const PAGE = 9;
+const isAccreditationFollowUp = (video: Video) => video.title.startsWith("CICS Accreditation —") && video.youtubeId !== "1wbASitdvnE";
+const portfolioVideos = [
+  ...videoList.filter((video) => !isAccreditationFollowUp(video)),
+  ...facebookVideos,
+  ...videoList.filter(isAccreditationFollowUp),
+];
+const videoKey = (video: PortfolioVideo) => "facebookUrl" in video ? video.facebookUrl : video.youtubeId;
+
+function VideoThumbnail({ video, sizes }: { video: PortfolioVideo; sizes: string }) {
+  return "facebookUrl" in video
+    ? <Image src={video.thumbnail} alt="" fill sizes={sizes} className="object-cover" />
+    : <Thumb id={video.youtubeId} alt="" sizes={sizes} className="object-cover" />;
+}
 
 export function Videos() {
   const [filter, setFilter] = useState<(typeof videoCategories)[number]>("All");
   const [showAll, setShowAll] = useState(false);
-  const [playing, setPlaying] = useState<Video | null>(null);
+  const [playing, setPlaying] = useState<PortfolioVideo | null>(null);
+  const gridRef = useRef<HTMLUListElement>(null);
+  const collapseFrame = useRef<number | null>(null);
+  const reduce = useHydratedReducedMotion();
+
+  const cancelCollapse = useCallback(() => {
+    if (collapseFrame.current !== null) cancelAnimationFrame(collapseFrame.current);
+    collapseFrame.current = null;
+  }, []);
+
+  useEffect(() => cancelCollapse, [cancelCollapse]);
+
+  const toggleVideos = () => {
+    if (!showAll) {
+      setShowAll(true);
+      return;
+    }
+    if (collapseFrame.current !== null) return;
+
+    const grid = gridRef.current;
+    const lastKeptCard = grid?.children[PAGE - 1];
+    if (!grid || !lastKeptCard) {
+      setShowAll(false);
+      return;
+    }
+
+    // Move to the retained cards before removing the rows below them.
+    const start = window.scrollY;
+    const gridStart = start + grid.getBoundingClientRect().top - 72;
+    const target = Math.max(0, gridStart, start + lastKeptCard.getBoundingClientRect().bottom - window.innerHeight + 132);
+    if (reduce || target >= start) {
+      if (target < start) window.scrollTo({ top: target, behavior: "instant" });
+      setShowAll(false);
+      return;
+    }
+
+    const startedAt = performance.now();
+    const scroll = (now: number) => {
+      const progress = Math.min((now - startedAt) / 440, 1);
+      const eased = 1 - (1 - progress) ** 3;
+      window.scrollTo({ top: start + (target - start) * eased, behavior: "instant" });
+      if (progress < 1) {
+        collapseFrame.current = requestAnimationFrame(scroll);
+      } else {
+        collapseFrame.current = null;
+        setShowAll(false);
+      }
+    };
+    collapseFrame.current = requestAnimationFrame(scroll);
+  };
 
   const featured = videos.find((v) => v.featured) ?? videos[0];
-  const rest = videos.filter((v) => v !== featured && (filter === "All" || v.category === filter));
+  const rest = portfolioVideos.filter((v) => v !== featured && (filter === "All" || v.category === filter));
   const shown = showAll ? rest : rest.slice(0, PAGE);
+  const openVideo = (video: PortfolioVideo) => setPlaying(video);
 
   return (
     <section id="videos" className="relative isolate scroll-mt-16 py-24 md:py-32">
@@ -53,14 +118,14 @@ export function Videos() {
           </motion.h2>
           <p className="max-w-sm text-muted">
             {profile.productions} productions — films, institutional reports, promos and infomercials. Directed, shot and
-            edited. Here are {videos.length} of them.
+            edited. Here are {portfolioVideos.length} of them.
           </p>
         </div>
 
         <FeaturedVideo video={featured} onPlay={() => setPlaying(featured)} />
 
         {/* Phones: videos tucked into category folders instead of a long grid */}
-        <VideoFolders featured={featured} onPlay={setPlaying} />
+        <VideoFolders featured={featured} onPlay={openVideo} />
 
         {/* Tablet/desktop: filters + grid */}
         <div className="hidden md:block">
@@ -72,6 +137,7 @@ export function Videos() {
               role="tab"
               aria-selected={filter === c}
               onClick={() => {
+                cancelCollapse();
                 setFilter(c);
                 setShowAll(false);
               }}
@@ -92,10 +158,10 @@ export function Videos() {
         </div>
 
         {/* Grid */}
-        <motion.ul layout className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.ul id="video-grid" ref={gridRef} layout className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {shown.map((v, i) => (
-              <VideoCard key={v.youtubeId} video={v} index={i} onPlay={() => setPlaying(v)} />
+              <VideoCard key={videoKey(v)} video={v} index={i} reducedMotion={Boolean(reduce)} onPlay={() => openVideo(v)} />
             ))}
           </AnimatePresence>
         </motion.ul>
@@ -107,7 +173,10 @@ export function Videos() {
             <div className="hidden md:block">
             <Magnetic>
               <button
-                onClick={() => setShowAll((s) => !s)}
+                type="button"
+                aria-expanded={showAll}
+                aria-controls="video-grid"
+                onClick={toggleVideos}
                 className="glass rounded-full px-6 py-3 text-sm text-text transition hover:border-white/30"
               >
                 {showAll ? "Show less" : `Show all ${rest.length}`}
@@ -135,7 +204,7 @@ export function Videos() {
 
 function FeaturedVideo({ video, onPlay }: { video: Video; onPlay: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const imgY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-4%", "4%"]);
 
@@ -196,30 +265,32 @@ function FeaturedVideo({ video, onPlay }: { video: Video; onPlay: () => void }) 
   );
 }
 
-function VideoCard({ video, index, onPlay }: { video: Video; index: number; onPlay: () => void }) {
+function VideoCard({ video, index, reducedMotion, onPlay }: { video: PortfolioVideo; index: number; reducedMotion: boolean; onPlay: () => void }) {
+  const external = "facebookUrl" in video;
+  const extraCard = index >= PAGE;
+  const delay = extraCard ? (index - PAGE) * 0.19 : (index % 3) * 0.06;
   return (
     <motion.li
-      layout
-      initial={{ opacity: 0, y: 40 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.9 }}
-      transition={{ duration: 0.6, ease: easeOutQuint, delay: (index % 3) * 0.06 }}
+      layout={!reducedMotion}
+      initial={reducedMotion ? false : { opacity: 0, y: 40 }}
+      animate={{ opacity: 1, y: 0, transition: { duration: reducedMotion ? 0 : extraCard ? 0.75 : 0.5, ease: easeOutQuint, delay: reducedMotion ? 0 : delay } }}
+      exit={{ opacity: 0, scale: reducedMotion ? 1 : 0.94, transition: { duration: reducedMotion ? 0 : 0.2 } }}
     >
       <motion.button
         onClick={onPlay}
         data-cursor="Play"
-        aria-label={`Play ${video.title}`}
+        aria-label={external && video.openExternally ? `Watch ${video.title} on Facebook` : `Play ${video.title}`}
         whileHover="hover"
         className="glass group relative block w-full overflow-hidden rounded-2xl text-left"
       >
         <span className="relative block aspect-video overflow-hidden">
           <motion.span
-            layoutId={`thumb-${video.youtubeId}`}
+            layoutId={`thumb-${videoKey(video)}`}
             className="absolute inset-0"
             variants={{ hover: { scale: 1.08 } }}
             transition={{ duration: 0.6, ease: easeOutQuint }}
           >
-            <Thumb id={video.youtubeId} alt="" sizes="(max-width: 640px) 90vw, 33vw" className="object-cover" />
+            <VideoThumbnail video={video} sizes="(max-width: 640px) 90vw, 33vw" />
           </motion.span>
           <span className="absolute inset-0 bg-gradient-to-t from-accent-deep/70 via-transparent to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
           <motion.span
@@ -231,7 +302,7 @@ function VideoCard({ video, index, onPlay }: { video: Video; index: number; onPl
             <Play size={18} className="translate-x-0.5" fill="currentColor" />
           </motion.span>
           <span className="glass absolute right-3 top-3 rounded-full px-2.5 py-1 font-mono text-[10px]">
-            {video.duration}
+            {external ? video.openExternally ? "Watch on Facebook" : "Facebook" : video.duration}
           </span>
         </span>
         <span className="flex items-center justify-between gap-3 p-4">
@@ -254,8 +325,9 @@ function VideoCard({ video, index, onPlay }: { video: Video; index: number; onPl
   );
 }
 
-function VideoModal({ video, onClose }: { video: Video; onClose: () => void }) {
+function VideoModal({ video, onClose }: { video: PortfolioVideo; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const facebook = "facebookUrl" in video;
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -281,30 +353,47 @@ function VideoModal({ video, onClose }: { video: Video; onClose: () => void }) {
       onClick={onClose}
     >
       <motion.div
-        layoutId={`thumb-${video.youtubeId}`}
+        layoutId={`thumb-${videoKey(video)}`}
         className="glass-strong relative w-full max-w-5xl overflow-hidden rounded-3xl"
         onClick={(e) => e.stopPropagation()}
         transition={{ duration: 0.6, ease: easeOutQuint }}
       >
         <div className="relative aspect-video bg-black">
+          {facebook && video.openExternally ? (
+            // Facebook blocks embedding for these posts, so link straight to the post instead.
+            <a
+              href={video.facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group absolute inset-0 block"
+            >
+              <Image src={video.thumbnail} alt="" fill sizes="(max-width: 1024px) 95vw, 64rem" className="object-cover opacity-60 transition duration-500 group-hover:opacity-75" />
+              <span className="absolute inset-0 grid place-items-center">
+                <span className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-bg transition group-hover:shadow-[var(--accent-glow)]">
+                  <Play size={16} fill="currentColor" /> Watch on Facebook <ArrowUpRight aria-hidden size={15} />
+                </span>
+              </span>
+            </a>
+          ) : (
           <iframe
-            src={youtubeEmbed(video.youtubeId)}
+            src={facebook ? facebookEmbed(video.facebookUrl) : youtubeEmbed(video.youtubeId)}
             title={video.title}
             referrerPolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
             className="absolute inset-0 h-full w-full"
           />
+          )}
         </div>
         <div className="flex items-center justify-between gap-4 p-4 md:p-5">
           <div className="min-w-0">
             <p className="truncate font-display text-2xl uppercase md:text-3xl">{video.title}</p>
             <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.15em] text-muted">
-              {video.category} · {video.duration}
+              {video.category} · {facebook ? "Facebook" : video.duration}
             </p>
-            <a href={youtubeUrl(video.youtubeId)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-accent hover:underline">
+            {!facebook && <a href={youtubeUrl(video.youtubeId)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-accent hover:underline">
               Watch on YouTube <ArrowUpRight aria-hidden size={13} />
-            </a>
+            </a>}
           </div>
           <button
             ref={closeRef}
@@ -322,11 +411,20 @@ function VideoModal({ video, onClose }: { video: Video; onClose: () => void }) {
 
 // Phones only: one folder per category with thumbnails peeking out. Tap a folder and it opens a
 // sheet with that category's videos; tap a video to play it.
-function VideoFolders({ featured, onPlay }: { featured: Video; onPlay: (v: Video) => void }) {
-  const [open, setOpen] = useState<VideoCategory | null>(null);
-  const groups = videoCategories
-    .filter((c): c is VideoCategory => c !== "All")
-    .map((c) => ({ category: c, items: videos.filter((v) => v.category === c && v !== featured) }))
+function VideoFolders({ featured, onPlay }: { featured: Video; onPlay: (v: PortfolioVideo) => void }) {
+  const [open, setOpen] = useState<MobileVideoCategory | null>(null);
+  const categories: MobileVideoCategory[] = [
+    ...videoCategories.filter((category): category is VideoCategory => category !== "All"),
+    "Reports",
+  ];
+  const groups = categories
+    .map((category) => ({
+      category,
+      items: portfolioVideos.filter((video) => {
+        const folder = "youtubeId" in video ? video.mobileCategory ?? video.category : video.category;
+        return folder === category && video !== featured;
+      }),
+    }))
     .filter((g) => g.items.length > 0);
   const current = groups.find((g) => g.category === open);
 
@@ -353,11 +451,11 @@ function VideoFolders({ featured, onPlay }: { featured: Video; onPlay: (v: Video
               {/* Thumbnails peeking out */}
               {g.items.slice(0, 3).map((v, k) => (
                 <span
-                  key={v.youtubeId}
+                  key={videoKey(v)}
                   className="absolute left-[10%] right-[10%] top-[18%] aspect-video overflow-hidden rounded-md shadow-lg ring-1 ring-black/30 transition-transform duration-500 group-active:-translate-y-3"
                   style={{ transform: `translateY(${-k * 9}px) rotate(${(k - 1) * 4}deg)`, zIndex: 3 - k }}
                 >
-                  <Thumb id={v.youtubeId} alt="" sizes="45vw" className="object-cover" />
+                  <VideoThumbnail video={v} sizes="45vw" />
                 </span>
               ))}
               {/* Front flap */}
@@ -411,7 +509,7 @@ function VideoFolders({ featured, onPlay }: { featured: Video; onPlay: (v: Video
               <ul className="mt-5 space-y-3">
                 {current.items.map((v, i) => (
                   <motion.li
-                    key={v.youtubeId}
+                    key={videoKey(v)}
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.15 + i * 0.05, duration: 0.4, ease: easeOutQuint }}
@@ -424,7 +522,7 @@ function VideoFolders({ featured, onPlay }: { featured: Video; onPlay: (v: Video
                       className="glass flex w-full items-center gap-3 rounded-xl p-2 text-left"
                     >
                       <span className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-lg">
-                        <Thumb id={v.youtubeId} alt="" sizes="112px" className="object-cover" />
+                        <VideoThumbnail video={v} sizes="112px" />
                         <span className="absolute inset-0 grid place-items-center bg-black/25">
                           <Play size={14} fill="currentColor" />
                         </span>
@@ -432,7 +530,7 @@ function VideoFolders({ featured, onPlay }: { featured: Video; onPlay: (v: Video
                       <span className="min-w-0">
                         <span className="line-clamp-2 text-sm font-medium">{v.title}</span>
                         <span className="mt-1 flex items-center gap-1 font-mono text-[10px] text-muted">
-                          <Clock size={11} /> {v.duration}
+                          {"facebookUrl" in v ? v.openExternally ? "Watch on Facebook" : "Facebook" : <><Clock size={11} /> {v.duration}</>}
                         </span>
                       </span>
                     </button>

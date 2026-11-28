@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
+import { useHydratedReducedMotion } from "@/lib/useHydratedReducedMotion";
 import { ChevronDown } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { CameraPortrait } from "@/components/ui/CameraPortrait";
@@ -24,7 +25,7 @@ function TypedBio({ text, active, delay = 0, className }: {
   delay?: number;
   className: string;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const [visibleLength, setVisibleLength] = useState(0);
 
   useEffect(() => {

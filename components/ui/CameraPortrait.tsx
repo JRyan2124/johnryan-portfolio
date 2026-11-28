@@ -4,11 +4,11 @@ import Image from "next/image";
 import {
   motion,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
+import { useHydratedReducedMotion } from "@/lib/useHydratedReducedMotion";
 import { useEffect, useRef, useState } from "react";
 import { easeOutQuint } from "@/lib/motion";
 
@@ -20,7 +20,7 @@ type Props = { src: string; alt: string; aspect: string; caption: string };
 // and a little scroll parallax.
 export function CameraPortrait({ src, alt, aspect, caption }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
 
   // Scroll parallax
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -119,7 +119,7 @@ export function CameraPortrait({ src, alt, aspect, caption }: Props) {
 }
 
 function Viewfinder({ caption }: { caption: string }) {
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   const [frames, setFrames] = useState(0);
 
   // Running timecode at 24 fps (HH:MM:SS:FF)
