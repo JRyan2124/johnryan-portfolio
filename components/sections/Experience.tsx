@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useInView, useScroll, useSpring } from "framer-motion";
 import { Play } from "lucide-react";
+import Image from "next/image";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { CountUp } from "@/components/ui/CountUp";
 import { GlowBlobs } from "@/components/ui/GlowBlobs";
@@ -196,21 +197,31 @@ function TimelineItem({ item, group, index, active, onEnter }: {
           {item.org && <p className="mt-1 font-serif text-lg italic text-muted">{item.org}</p>}
           <p className="mt-3 text-sm leading-relaxed text-text/75">{item.detail}</p>
         </div>
-        {item.youtubeId && (
+        {(item.youtubeId || item.facebook) && (
           <a
-            href={youtubeUrl(item.youtubeId)}
+            href={item.facebook ? item.facebook.url : youtubeUrl(item.youtubeId!)}
             target="_blank"
             rel="noreferrer"
             data-cursor="Play"
-            aria-label={`Watch ${item.org ?? item.role}`}
+            aria-label={`Watch ${item.org ?? item.role}${item.facebook ? " on Facebook" : ""}`}
             className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl sm:w-44"
           >
-            <Thumb
-              id={item.youtubeId}
-              alt=""
-              sizes="(max-width: 640px) 90vw, 176px"
-              className="object-cover transition duration-700 group-hover:scale-110"
-            />
+            {item.facebook ? (
+              <Image
+                src={item.facebook.thumbnail}
+                alt=""
+                fill
+                sizes="(max-width: 640px) 90vw, 176px"
+                className="object-cover transition duration-700 group-hover:scale-110"
+              />
+            ) : (
+              <Thumb
+                id={item.youtubeId!}
+                alt=""
+                sizes="(max-width: 640px) 90vw, 176px"
+                className="object-cover transition duration-700 group-hover:scale-110"
+              />
+            )}
             <span className="absolute inset-0 grid place-items-center bg-black/30 opacity-0 transition group-hover:opacity-100">
               <span className="grid size-10 place-items-center rounded-full bg-accent">
                 <Play size={14} className="translate-x-px" fill="currentColor" />

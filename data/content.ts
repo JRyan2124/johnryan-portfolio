@@ -9,13 +9,15 @@ export type ExperienceItem = {
   year: number; // used by the counting year in the timeline
   detail: string;
   youtubeId?: string;
+  // For videos hosted on Facebook instead of YouTube.
+  facebook?: { url: string; thumbnail: string };
 };
 
 export const work: ExperienceItem[] = [
   { role: "Multimedia Artist & Designer", org: "MarSU — College of Information and Computing Sciences", period: "Mar 2026", year: 2026, detail: "Led the video production and editing of a 90-minute accreditation AVP — video integration, post-production and quality control showcasing institutional achievements, programs and facilities.", youtubeId: "1wbASitdvnE" },
   { role: "Video Editor & Videographer", org: "STRASUC Highlights Video", period: "Nov 2025", year: 2025, detail: "One of the videographers, and handled the editing of the STRASUC highlights video.", youtubeId: "GR-vrg0N6ac" },
   { role: "Video Editor", org: "PhilArm", period: "Aug — Sep 2025", year: 2025, detail: "Conceptualized and edited a promotional video supporting PhilArm’s presentation at international stakeholder meetings.", youtubeId: "UQbEVW6hAFg" },
-  { role: "Video Editor", org: "Wildlife Permitting System — UAT", period: "Aug 2025", year: 2025, detail: "Edited a video documenting the User Acceptance Testing of the Wildlife Permitting System, a collaboration between DENR–PENRO Marinduque and MarSU–CICS." },
+  { role: "Video Editor", org: "Wildlife Permitting System — UAT", period: "Aug 2025", year: 2025, detail: "Edited a video documenting the User Acceptance Testing of the Wildlife Permitting System, a collaboration between DENR–PENRO Marinduque and MarSU–CICS.", facebook: { url: "https://www.facebook.com/infocusofficial6/videos/1201723515320953/", thumbnail: "/facebook-videos/1F8dEYMMjC.webp" } },
   { role: "Multimedia Artist & Designer", org: "State of the Province Address (SOPA)", period: "Oct 2024 — Feb 2025", year: 2024, detail: "Contributed to a 300-slide multimedia presentation — video production and editing, motion graphics, visual effects, graphic design and data visualization.", youtubeId: "MhgBTs2zTEE" },
   { role: "Multimedia Artist & Designer", org: "2025 Presidential Report", period: "Jul — Aug 2024", year: 2024, detail: "Led the video production and editing of a 15-minute multimedia presentation — videography, motion graphics, editing and post-production.", youtubeId: "Yx2TqoknXIk" },
   { role: "Video Editor & Videographer", org: "MarSU — CICS", period: "2023 — 2026", year: 2023, detail: "Filmed and edited the CICS Hymn, the CICS Study Center intro, a promotional video for the college, and pageant videos.", youtubeId: "Z-DzszkN0oA" },
