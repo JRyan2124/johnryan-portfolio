@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
-import { ChevronLeft, ChevronRight, GraduationCap, ImageIcon, Medal, Mic, Rocket, Trophy, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, GraduationCap, ImageIcon, Medal, Mic, Rocket, Trophy, X } from "lucide-react";
 import Image from "next/image";
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { CertificateFolder } from "@/components/ui/CertificateFolder";
@@ -15,6 +15,14 @@ import { easeOutQuint, maskReveal, stagger } from "@/lib/motion";
 const inView = { once: true, margin: "-100px" } as const;
 const samplePhotos = [about.photo.src, "/about-camera.webp"];
 type Award = (typeof awards)[number];
+
+// One 16:9 frame for every gallery photo. Photos of other shapes sit on a blurred copy of themselves.
+const GALLERY_RATIO = 16 / 9;
+
+type Slide = { kind: "photo"; src: string } | { kind: "video"; id: string };
+
+const postButton =
+  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-accent px-3 py-1 text-[11px] font-medium text-bg transition hover:shadow-[var(--accent-glow)]";
 const icons: Record<AwardKind, typeof Trophy> = {
   champion: Trophy,
   award: Medal,
@@ -197,14 +205,36 @@ function AwardGallery({ award, onClose }: { award: Award; onClose: () => void })
   const touchStart = useRef<number | null>(null);
   const [index, setIndex] = useState(0);
   const [closing, setClosing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
+  const eventRef = useRef<HTMLParagraphElement>(null);
   const reduce = useReducedMotion();
+  const [postsOpen, setPostsOpen] = useState(false);
   const photos = award.photos?.length ? award.photos : samplePhotos;
   const isSample = photos === samplePhotos;
-  const move = (direction: number) => setIndex((current) => (current + direction + photos.length) % photos.length);
+  // Photos first, then the award's YouTube video (if any) as the last slide.
+  const slides: Slide[] = [
+    ...photos.map((src) => ({ kind: "photo" as const, src })),
+    ...(award.video ? [{ kind: "video" as const, id: award.video }] : []),
+  ];
+  const posts = award.posts ?? [];
+  const slide = slides[index];
+  const move = (direction: number) => setIndex((current) => (current + direction + slides.length) % slides.length);
   const requestClose = () => {
     if (reduce) dialogRef.current?.close();
     else setClosing(true);
   };
+
+  // Only offer "Read more" when the one-line subheading is actually cut off.
+  useLayoutEffect(() => {
+    const el = eventRef.current;
+    if (!el || expanded) return;
+    const check = () => setOverflowing(el.scrollWidth > el.clientWidth + 1);
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [expanded]);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -232,48 +262,96 @@ function AwardGallery({ award, onClose }: { award: Award; onClose: () => void })
         if (event.target === event.currentTarget) requestClose();
       }}
       onKeyDown={(event) => {
-        if (photos.length < 2) return;
+        if (slides.length < 2) return;
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
           event.preventDefault();
           move(event.key === "ArrowLeft" ? -1 : 1);
         }
       }}
-      className={`m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-3xl overflow-y-auto rounded-2xl border p-0 text-text transition-[background-color,border-color] duration-300 backdrop:transition-[background-color,backdrop-filter] backdrop:duration-300 ${closing ? "border-transparent bg-transparent backdrop:bg-bg/0 backdrop:backdrop-blur-none" : "border-accent/30 bg-surface backdrop:bg-bg/85 backdrop:backdrop-blur-md"}`}
+      // One fixed frame for every photo, sized so the photo stays within ~62% of the screen height.
+      style={{ width: `min(calc(100% - 1.5rem), 48rem, calc(62dvh * ${GALLERY_RATIO}))` }}
+      className={`m-auto max-h-[92dvh] max-w-none overflow-y-auto rounded-2xl border p-0 text-text transition-[background-color,border-color] duration-300 backdrop:transition-[background-color,backdrop-filter] backdrop:duration-300 ${closing ? "border-transparent bg-transparent backdrop:bg-bg/0 backdrop:backdrop-blur-none" : "border-accent/30 bg-surface backdrop:bg-bg/85 backdrop:backdrop-blur-md"}`}
     >
       <div>
-        <header className="flex items-start justify-between gap-3 bg-linear-to-r from-accent-deep/75 to-surface px-4 py-3 sm:px-5">
-          <div>
-            <h3 id="award-gallery-title" className="font-display text-2xl uppercase">{award.title}</h3>
-            <p id="award-gallery-event" className="text-sm text-muted">{award.event}</p>
-          </div>
-          <button type="button" aria-label="Close gallery" onClick={requestClose} className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-text hover:border-accent">
-            <X aria-hidden size={19} />
+        <header className="relative bg-linear-to-r from-accent-deep/75 to-surface px-4 py-3 sm:px-5">
+          {/* Close sits in the corner so it doesn't push the subheading down. */}
+          <button type="button" aria-label="Close gallery" onClick={requestClose} className="absolute right-3 top-2 grid size-9 place-items-center rounded-full border border-line text-text hover:border-accent sm:right-4">
+            <X aria-hidden size={17} />
           </button>
+          <h3 id="award-gallery-title" className="pr-14 font-display text-2xl uppercase leading-tight">{award.title}</h3>
+          <div className="mt-2 flex items-start justify-between gap-3">
+            <div className="min-w-0 text-sm text-muted">
+              <p ref={eventRef} id="award-gallery-event" className={expanded ? "" : "truncate"}>{award.event}</p>
+              {(overflowing || expanded) && (
+                <button type="button" aria-expanded={expanded} onClick={() => setExpanded((open) => !open)} className="text-xs text-accent hover:underline">
+                  {expanded ? "Show less" : "Read more"}
+                </button>
+              )}
+            </div>
+            {posts.length === 1 && (
+              <a href={posts[0].url} target="_blank" rel="noopener noreferrer" className={postButton}>
+                View post <ArrowUpRight aria-hidden size={12} />
+              </a>
+            )}
+            {posts.length > 1 && (
+              <div className="relative shrink-0">
+                <button type="button" aria-expanded={postsOpen} aria-controls="award-posts" onClick={() => setPostsOpen((open) => !open)} className={postButton}>
+                  View posts ({posts.length}) <ChevronDown aria-hidden size={12} className={`transition-transform ${postsOpen ? "rotate-180" : ""}`} />
+                </button>
+                {postsOpen && (
+                  <ul id="award-posts" className="absolute right-0 top-full z-30 mt-1.5 w-56 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-xl">
+                    {posts.map((post) => (
+                      <li key={post.url}>
+                        <a href={post.url} target="_blank" rel="noopener noreferrer" onClick={() => setPostsOpen(false)} className="flex items-center justify-between gap-2 px-3 py-2 text-xs text-text hover:bg-accent/15">
+                          {post.label} <ArrowUpRight aria-hidden size={12} className="shrink-0 text-accent" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
         </header>
         <div
-          className="relative h-[min(60dvh,34rem)] touch-pan-y overflow-hidden bg-bg"
+          style={{ aspectRatio: GALLERY_RATIO }}
+          className="relative w-full touch-pan-y overflow-hidden bg-bg"
           onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }}
           onTouchCancel={() => { touchStart.current = null; }}
           onTouchEnd={(event) => {
-            if (photos.length < 2) return;
+            if (slides.length < 2) return;
             const end = event.changedTouches[0]?.clientX;
             const start = touchStart.current;
             touchStart.current = null;
             if (start !== null && end !== undefined && Math.abs(end - start) > 45) move(end < start ? 1 : -1);
           }}
         >
-          <GalleryPhoto
-            key={index}
-            src={photos[index]}
-            alt={isSample ? "Sample photo" : `${award.event}, photo ${index + 1}`}
-          />
+          {slide.kind === "video" ? (
+            <iframe
+              key={slide.id}
+              src={`https://www.youtube-nocookie.com/embed/${slide.id}?rel=0`}
+              title={`${award.title} — video`}
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="absolute inset-0 h-full w-full"
+            />
+          ) : (
+            <GalleryPhoto
+              key={index}
+              src={slide.src}
+              alt={isSample ? "Sample photo" : `${award.event}, photo ${index + 1}`}
+            />
+          )}
           {isSample && <span className="absolute right-3 top-3 rounded-full border border-line bg-bg/90 px-3 py-1 font-mono text-[10px] uppercase tracking-wider">Sample photo</span>}
         </div>
-        {photos.length > 1 && (
+        {slides.length > 1 && (
           <div className="flex items-center justify-between px-4 py-2">
-            <button type="button" aria-label="Previous photo" onClick={() => move(-1)} className="grid size-11 place-items-center rounded-full border border-line text-accent hover:border-accent"><ChevronLeft aria-hidden size={20} /></button>
-            <p aria-live="polite" className="font-mono text-xs tabular-nums text-muted">{index + 1} / {photos.length}</p>
-            <button type="button" aria-label="Next photo" onClick={() => move(1)} className="grid size-11 place-items-center rounded-full border border-line text-accent hover:border-accent"><ChevronRight aria-hidden size={20} /></button>
+            <button type="button" aria-label="Previous" onClick={() => move(-1)} className="grid size-11 place-items-center rounded-full border border-line text-accent hover:border-accent"><ChevronLeft aria-hidden size={20} /></button>
+            <p aria-live="polite" className="font-mono text-xs tabular-nums text-muted">
+              {slide.kind === "video" ? "Video · " : ""}{index + 1} / {slides.length}
+            </p>
+            <button type="button" aria-label="Next" onClick={() => move(1)} className="grid size-11 place-items-center rounded-full border border-line text-accent hover:border-accent"><ChevronRight aria-hidden size={20} /></button>
           </div>
         )}
       </div>
@@ -302,6 +380,14 @@ function GalleryPhoto({ src, alt }: { src: string; alt: string }) {
         transition={{ delay: reduce ? 0 : scanDelay, duration: reduce ? 0 : scanDuration, ease: easeOutQuint }}
         className="absolute inset-0"
       >
+        <Image
+          src={src}
+          alt=""
+          aria-hidden
+          fill
+          sizes="(max-width: 768px) 95vw, 768px"
+          className="scale-110 object-cover opacity-60 blur-2xl"
+        />
         <Image
           src={src}
           alt={alt}

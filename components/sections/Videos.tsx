@@ -9,7 +9,7 @@ import { GlowBlobs } from "@/components/ui/GlowBlobs";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Thumb } from "@/components/ui/Thumb";
-import { facebookEmbed, facebookVideos, profile, type MobileVideoCategory, type PortfolioVideo, type Video, type VideoCategory, videoCategories, videoList, videos, youtubeEmbed, youtubeUrl } from "@/data/profile";
+import { cicsHymn, facebookEmbed, facebookVideos, profile, type MobileVideoCategory, type PortfolioVideo, type Video, type VideoCategory, videoCategories, videoList, videos, youtubeEmbed, youtubeUrl } from "@/data/profile";
 import { easeOutQuint, maskReveal, stagger } from "@/lib/motion";
 
 const inView = { once: true, margin: "-100px" } as const;
@@ -17,7 +17,8 @@ const PAGE = 9;
 const isAccreditationFollowUp = (video: Video) => video.title.startsWith("CICS Accreditation —") && video.youtubeId !== "1wbASitdvnE";
 const portfolioVideos = [
   ...videoList.filter((video) => !isAccreditationFollowUp(video)),
-  ...facebookVideos,
+  // The CICS Hymn sits right after the CICS Study Center promo.
+  ...facebookVideos.flatMap((video) => (video.title.startsWith("CICS Study Center — Promotional") ? [video, cicsHymn] : [video])),
   ...videoList.filter(isAccreditationFollowUp),
 ];
 const videoKey = (video: PortfolioVideo) => "facebookUrl" in video ? video.facebookUrl : video.youtubeId;
@@ -25,7 +26,9 @@ const videoKey = (video: PortfolioVideo) => "facebookUrl" in video ? video.faceb
 function VideoThumbnail({ video, sizes }: { video: PortfolioVideo; sizes: string }) {
   return "facebookUrl" in video
     ? <Image src={video.thumbnail} alt="" fill sizes={sizes} className="object-cover" />
-    : <Thumb id={video.youtubeId} alt="" sizes={sizes} className="object-cover" />;
+    : video.thumbnail
+      ? <Image src={video.thumbnail} alt="" fill sizes={sizes} className="object-cover" />
+      : <Thumb id={video.youtubeId} alt="" sizes={sizes} className="object-cover" />;
 }
 
 export function Videos() {

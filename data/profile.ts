@@ -48,6 +48,8 @@ export type Video = {
   duration: string;
   category: VideoCategory;
   mobileCategory?: MobileVideoCategory;
+  // Custom cover instead of the YouTube thumbnail.
+  thumbnail?: string;
   award?: string;
   featured?: boolean;
 };
@@ -104,6 +106,9 @@ export const videos: Video[] = [
   { title: "RECAP 2023", youtubeId: "ZqEVg9cWYYk", duration: "3:57", category: "Academic" },
   { title: "CICS SDVE - Students Week 2024", youtubeId: "elKxsMGRSA4", duration: "5:03", category: "Academic" },
 ];
+
+// Shown in the videos grid right after the CICS Study Center promo (see Videos.tsx).
+export const cicsHymn: Video = { title: "The Greatest Marvel of the World — CICS Hymn", youtubeId: "WiZQFU0fcDQ", duration: "2:07", category: "Institutional", thumbnail: "/videos/cics-hymn.webp" };
 
 const firstVideoIds = [
   "6wrzTJIKSVs", "tV8deSUFZwA", "MhgBTs2zTEE", "GR-vrg0N6ac", "Yx2TqoknXIk",
