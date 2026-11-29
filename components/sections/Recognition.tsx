@@ -18,6 +18,7 @@ type Award = (typeof awards)[number];
 
 // One 16:9 frame for every gallery photo. Photos of other shapes sit on a blurred copy of themselves.
 const GALLERY_RATIO = 16 / 9;
+const GALLERY_SIZES = "(max-width: 768px) 95vw, 768px";
 
 type Slide = { kind: "photo"; src: string } | { kind: "video"; id: string };
 
@@ -219,7 +220,19 @@ function AwardGallery({ award, onClose }: { award: Award; onClose: () => void })
   ];
   const posts = award.posts ?? [];
   const slide = slides[index];
-  const move = (direction: number) => setIndex((current) => (current + direction + slides.length) % slides.length);
+  // Photos the viewer is likely to open next (the next two and the previous one), fetched in the background.
+  const upcoming = [...new Set([1, 2, -1].map((step) => slides[(index + step + slides.length) % slides.length]))]
+    .filter((s): s is Extract<Slide, { kind: "photo" }> => s.kind === "photo" && s !== slide)
+    .map((s) => s.src);
+  // 0 until the viewer first navigates: the opening photo gets the scan, later ones the grid wipe.
+  const [lastDirection, setLastDirection] = useState(0);
+  // The photo being left stays underneath the next one so the switch cross-fades instead of flashing dark.
+  const [previousSrc, setPreviousSrc] = useState<string | null>(null);
+  const move = (direction: number) => {
+    setLastDirection(direction);
+    setPreviousSrc(slide.kind === "photo" ? slide.src : null);
+    setIndex((current) => (current + direction + slides.length) % slides.length);
+  };
   const requestClose = () => {
     if (reduce) dialogRef.current?.close();
     else setClosing(true);
@@ -337,13 +350,28 @@ function AwardGallery({ award, onClose }: { award: Award; onClose: () => void })
               className="absolute inset-0 h-full w-full"
             />
           ) : (
+            <>
+            {previousSrc && (
+              <div aria-hidden className="absolute inset-0">
+                <Image src={previousSrc} alt="" fill sizes={GALLERY_SIZES} className="scale-110 object-cover opacity-60 blur-2xl" />
+                <Image src={previousSrc} alt="" fill sizes={GALLERY_SIZES} className="object-contain" />
+              </div>
+            )}
             <GalleryPhoto
               key={index}
               src={slide.src}
               alt={isSample ? "Sample photo" : `${award.event}, photo ${index + 1}`}
+              direction={lastDirection}
             />
+            </>
           )}
           {isSample && <span className="absolute right-3 top-3 rounded-full border border-line bg-bg/90 px-3 py-1 font-mono text-[10px] uppercase tracking-wider">Sample photo</span>}
+          {/* Same src and sizes as GalleryPhoto, so the browser already has these when Next is pressed. */}
+          <div hidden>
+            {upcoming.map((src) => (
+              <Image key={src} src={src} alt="" fill loading="eager" sizes={GALLERY_SIZES} />
+            ))}
+          </div>
         </div>
         {slides.length > 1 && (
           <div className="flex items-center justify-between px-4 py-2">
@@ -359,12 +387,24 @@ function AwardGallery({ award, onClose }: { award: Award; onClose: () => void })
   );
 }
 
-function GalleryPhoto({ src, alt }: { src: string; alt: string }) {
+// Grid wipe used when moving between photos (the opening photo uses the scan line instead).
+const GRID_COLS = 8;
+const GRID_ROWS = 5;
+const gridCells = Array.from({ length: GRID_COLS * GRID_ROWS }, (_, i) => ({ col: i % GRID_COLS, row: Math.floor(i / GRID_COLS) }));
+const gridLines = {
+  backgroundImage:
+    "linear-gradient(to right, color-mix(in srgb, var(--accent) 55%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--accent) 55%, transparent) 1px, transparent 1px)",
+  backgroundSize: `${100 / GRID_COLS}% ${100 / GRID_ROWS}%`,
+};
+
+function GalleryPhoto({ src, alt, direction }: { src: string; alt: string; direction: number }) {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const reduce = useReducedMotion();
   const ready = status === "ready";
+  const scan = direction === 0;
   const scanDuration = 0.82;
   const scanDelay = 0.12;
+  const cellDelay = (col: number, row: number) => ((direction < 0 ? GRID_COLS - 1 - col : col) + row) * 0.035;
 
   return (
     <>
@@ -373,11 +413,16 @@ function GalleryPhoto({ src, alt }: { src: string; alt: string }) {
       )}
       <motion.div
         initial={false}
-        animate={{
-          opacity: ready || !reduce ? 1 : 0,
-          clipPath: ready || reduce ? "inset(0% 0% 0% 0%)" : "inset(0% 0% 100% 0%)",
-        }}
-        transition={{ delay: reduce ? 0 : scanDelay, duration: reduce ? 0 : scanDuration, ease: easeOutQuint }}
+        animate={
+          scan
+            ? { opacity: ready || !reduce ? 1 : 0, clipPath: ready || reduce ? "inset(0% 0% 0% 0%)" : "inset(0% 0% 100% 0%)" }
+            : { opacity: ready ? 1 : 0, scale: ready || reduce ? 1 : 1.03 }
+        }
+        transition={
+          scan
+            ? { delay: reduce ? 0 : scanDelay, duration: reduce ? 0 : scanDuration, ease: easeOutQuint }
+            : { duration: reduce ? 0 : 0.6, ease: "easeInOut" }
+        }
         className="absolute inset-0"
       >
         <Image
@@ -385,7 +430,7 @@ function GalleryPhoto({ src, alt }: { src: string; alt: string }) {
           alt=""
           aria-hidden
           fill
-          sizes="(max-width: 768px) 95vw, 768px"
+          sizes={GALLERY_SIZES}
           className="scale-110 object-cover opacity-60 blur-2xl"
         />
         <Image
@@ -393,13 +438,38 @@ function GalleryPhoto({ src, alt }: { src: string; alt: string }) {
           alt={alt}
           fill
           loading="eager"
-          sizes="(max-width: 768px) 95vw, 768px"
+          sizes={GALLERY_SIZES}
           className="object-contain"
           onLoad={() => setStatus("ready")}
           onError={() => setStatus("error")}
         />
       </motion.div>
-      {ready && !reduce && (
+      {!scan && !reduce && status !== "error" && (
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          {/* The previous photo stays underneath (see AwardGallery), so the new one cross-fades over it
+              while a faint accent wave runs across the cells — no dark frame in between. */}
+          <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${GRID_COLS}, 1fr)`, gridTemplateRows: `repeat(${GRID_ROWS}, 1fr)` }}>
+            {gridCells.map(({ col, row }) => (
+              <motion.span
+                key={`${col}-${row}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: ready ? [0, 0.28, 0] : 0 }}
+                transition={{ delay: ready ? cellDelay(col, row) : 0, duration: 0.45, ease: "easeOut" }}
+                className="bg-accent"
+              />
+            ))}
+          </div>
+          {/* Accent grid lines flash over the wipe. */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: ready ? [0.9, 0.9, 0] : 0.6 }}
+            transition={ready ? { duration: 0.9, times: [0, 0.55, 1] } : { duration: 0.2 }}
+            className="absolute inset-0"
+            style={gridLines}
+          />
+        </div>
+      )}
+      {scan && ready && !reduce && (
         <motion.span
           aria-hidden
           initial={{ top: "0%", opacity: 0 }}
