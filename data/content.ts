@@ -54,7 +54,13 @@ export const awards: { title: string; event: string; date?: string; kind: AwardK
   { title: "National Exhibitor", event: "DOST LEVEL UP 3.0 · NSTW, General Santos City · Myth Mayhem co-developer, Team Elemento (MarSU)", date: "Nov 2026", kind: "event" },
   { title: "2nd Runner-Up", event: "eGames Sport Development Challenge · Marinduque Innovation Fest 2026 · Myth Mayhem co-developer, Team Elemento (MarSU)", date: "Oct 2026", kind: "award" },
   { title: "Regional Champion", event: "DOST-MIMAROPA LEVEL UP 3.0: Esports Game Dev Challenge, Students Category · 1st place, 83.25% · Myth Mayhem co-developer, Team Elemento (MarSU)", date: "Oct 2026", kind: "champion" },
-  { title: "Champion", event: "DOST Kuwentolohiya Short Video Contest — “Sa Likod ng Maskara”, Marinduque Innovation Fest 2026", date: "Oct 2026", kind: "champion" },
+  { title: "Champion", event: "DOST Kuwentolohiya Short Video Contest — “Sa Likod ng Maskara”, Marinduque Innovation Fest 2026", date: "Oct 2026", kind: "champion", photos: photoSet("kuwentolohiya", 4), posts: [
+    { label: "InFocus", url: "https://www.facebook.com/infocusofficial6/posts/pfbid0279o1YGjVR8uQrxvQo5VXR1BvgNTtVMWuq2iwrf8qqahtUMZGt6q9tVTdwJdvyozgl" },
+    { label: "Marinduque State University", url: "https://www.facebook.com/photo/?fbid=1623766179780751&set=a.473689971455050" },
+    { label: "Reel", url: "https://www.facebook.com/reel/1008503048574138" },
+    { label: "Photo post 1", url: "https://www.facebook.com/photo/?fbid=122198367848938780&set=a.122137504646938780" },
+    { label: "Photo post 2", url: "https://www.facebook.com/photo/?fbid=122199094244938780&set=a.122137504646938780" },
+  ] },
   { title: "Resource Speaker", event: "Empowering MIMAROPA Startups — DICT MIMAROPA", date: "Jul 2026", kind: "speaker", photos: photoSet("mimaropa-startups", 1), posts: [{ label: "DICT Region IVB — MIMAROPA", url: "https://www.facebook.com/dictr4b/posts/pfbid02aVXPs1V5LrYEWi2HvCkMuKxQZiXef7y1iKKLXyxCzfdF4uhHg7Y1mS7GmHSD4eYJl" }] },
   { title: "Student Speaker", event: "MarSU SDG Fridays 2026 — Team VELLA, with HCMUT Vietnam", date: "Jul 2026", kind: "speaker", photos: photoSet("sdg-fridays", 3), posts: [
     { label: "Sentro", url: "https://www.facebook.com/photo/?fbid=1443736497772856&set=a.447890520690797" },
@@ -86,7 +92,14 @@ export const awards: { title: string; event: string; date?: string; kind: AwardK
     { label: "InFocus — Entry video", url: "https://www.facebook.com/infocusofficial6/videos/1064902135331933/" },
   ] },
   { title: "4th Runner-Up", event: "Radio Drama — Music Scorer", date: "Oct 2024", kind: "award", photos: photoSet("radio-drama", 1), posts: [{ label: "Photo post", url: "https://www.facebook.com/photo/?fbid=940365524776625&set=a.447890527357463" }] },
-  { title: "Dean’s Lister", event: "MarSU–CICS · College-level recognition", date: "2023 — Present", kind: "academic" },
+  { title: "Dean’s Lister", event: "MarSU–CICS · College-level recognition", date: "2023 — Present", kind: "academic", photos: photoSet("deans-list", 6), posts: [
+    { label: "InFocus — post 1", url: "https://www.facebook.com/photo/?fbid=122313854084074473&set=a.122095119434074473" },
+    { label: "InFocus — post 2", url: "https://www.facebook.com/photo/?fbid=122293543802074473&set=a.122095119434074473" },
+    { label: "InFocus — post 3", url: "https://www.facebook.com/photo/?fbid=122257200980074473&set=a.122143835480074473" },
+    { label: "InFocus — post 4", url: "https://www.facebook.com/photo/?fbid=122227183538074473&set=a.122095119434074473" },
+    { label: "InFocus — post 5", url: "https://www.facebook.com/photo/?fbid=122202047846074473&set=a.122095119434074473" },
+    { label: "InFocus — post 6", url: "https://www.facebook.com/photo/?fbid=122162269328074473&set=a.122095119434074473" },
+  ] },
 ];
 
 export const certifications = [
