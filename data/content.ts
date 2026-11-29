@@ -44,10 +44,11 @@ type AwardPost = { label: string; url: string };
 const photoSet = (prefix: string, count: number) => Array.from({ length: count }, (_, i) => `/awards/${prefix}-${i + 1}.webp`);
 
 export const awards: { title: string; event: string; date?: string; kind: AwardKind; photos?: string[]; posts?: AwardPost[]; video?: string }[] = [
-  { title: "Top 12 Finalist", event: "Philippine Startup Week — National Flash Pitching for SIW 2027 Indonesia (75+ startups)", date: "Nov 2026", kind: "award", photos: photoSet("top12", 11), posts: [
+  { title: "Top 12 Finalist", event: "Philippine Startup Week — National Flash Pitching for SIW 2027 Indonesia (75+ startups)", date: "Nov 2026", kind: "award", photos: photoSet("top12", 12), posts: [
     { label: "InFocus", url: "https://www.facebook.com/infocusofficial6/posts/pfbid0rDDEz6upoSeKaBCqrW1SHXZx9i4wYaBs8cGmUi71JWoRHbzb1q3D9t5EcesLTka3l" },
     { label: "ICIA", url: "https://www.facebook.com/icia.world/posts/pfbid02tJeoCFH3ideWRajT25A11zaZkbguM6TUYi2h1si79eFMmhByZTNjK7vghxaYMu22l" },
     { label: "Sentro", url: "https://www.facebook.com/themscians/posts/pfbid02rDKWu5mSJP9ukXuY6W4ASjv1s1SN2vXizoMxeyn54FVqtRQvJbRSxN9vXVmUpExFl" },
+    { label: "Marinduque State University", url: "https://www.facebook.com/marinduquestateuniversity/posts/pfbid09RB6XJaXg6WADwAxgnwWJgnVcXrHKRvAdzGncyTAPC2LUgGfFz9uGkbMJkRcgZF8l" },
   ] },
   { title: "Startup Exhibitor", event: "Philippine Startup Week 2026, Quezon City — Team VELLA", date: "Nov 2026", kind: "event", photos: photoSet("startup-week", 31), posts: [{ label: "VELLA", url: "https://www.facebook.com/vella.savinglives/posts/pfbid0m8zwi7eymresLckvUUUGnhgRqmzQaB4hniQAK5WJYCZsxSTijtD1QUTpWKtxzv4Cl" }] },
   { title: "National Exhibitor", event: "DOST LEVEL UP 3.0 · NSTW, General Santos City · Myth Mayhem co-developer, Team Elemento (MarSU)", date: "Nov 2026", kind: "event" },
