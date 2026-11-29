@@ -65,6 +65,7 @@ export type PortfolioVideo = Video | FacebookVideo;
 export const facebookVideos: FacebookVideo[] = [
   { title: "MarSU Salatagan 2026 — Grand Opening", facebookUrl: "https://www.facebook.com/reel/1069766332554119/", thumbnail: "/facebook-videos/1F7vFLbH5W.webp", category: "Institutional" },
   { title: "CICS Freshmen and Transferees Orientation 2024 — Highlights", facebookUrl: "https://www.facebook.com/infocusofficial6/videos/1371997143736694/", openExternally: true, thumbnail: "/facebook-videos/1BQyAC4WeA.webp", category: "Institutional" },
+  { title: "CICS Pageant 2025 — Candidate Introduction", facebookUrl: "https://www.facebook.com/officialcollegeofics/videos/1039186661286776/", openExternally: true, thumbnail: "/facebook-videos/pageant-2025.webp", category: "Academic" },
   { title: "CICS Study Center — Promotional Video Highlights", facebookUrl: "https://www.facebook.com/infocusofficial6/videos/675893242133090/", thumbnail: "/facebook-videos/1NGxj66SgE.webp", category: "Institutional" },
   { title: "MarSU Teachers’ Day — Together4Teachers Highlights", facebookUrl: "https://www.facebook.com/infocusofficial6/videos/1066166368443712/", thumbnail: "/facebook-videos/1DEPRyZPci.webp", category: "Institutional" },
   { title: "CICS Study Center — Inauguration Highlights", facebookUrl: "https://www.facebook.com/infocusofficial6/videos/1276164614150514/", openExternally: true, thumbnail: "/facebook-videos/1EWCHTLR4W.webp", category: "Institutional" },
