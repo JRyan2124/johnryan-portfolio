@@ -10,7 +10,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { useHydratedReducedMotion } from "@/lib/useHydratedReducedMotion";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CurvedCarousel } from "@/components/ui/CurvedCarousel";
 import { useIntro } from "@/components/ui/Intro";
@@ -266,17 +266,29 @@ export function Hero() {
 
         <motion.div variants={fadeUp} className="flex flex-col gap-4 md:items-end md:text-right">
           <p className="hidden max-w-xs text-base text-muted md:block">{profile.tagline}</p>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2 md:gap-3">
+            <div className="inline-grid grid-cols-2 gap-2 md:gap-3">
             <a
               href="#work"
-              className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-bg transition hover:shadow-[var(--accent-glow)]"
+              className="group inline-flex items-center justify-center gap-1.5 md:gap-2 whitespace-nowrap rounded-full bg-accent px-4 py-2 text-xs md:px-6 md:py-3 md:text-sm font-medium text-bg transition hover:shadow-[var(--accent-glow)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Explore my work
-              <ArrowUpRight size={16} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <ArrowUpRight className="size-3.5 transition-transform md:size-4 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
             <a
+              href={profile.cv}
+              download="John_Ryan_CV.pdf"
+              aria-label="Download CV (PDF)"
+              data-cursor="Download"
+              className="group glass inline-flex items-center justify-center gap-1.5 md:gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs md:px-6 md:py-3 md:text-sm text-text transition hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <Download className="size-3.5 text-accent md:size-4 transition-transform group-hover:translate-y-0.5" />
+              Download CV
+            </a>
+            </div>
+            <a
               href="#contact"
-              className="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 text-sm text-text transition hover:border-text"
+              className="hidden items-center gap-2 rounded-full border border-line px-6 py-3 text-sm text-text transition hover:border-text md:inline-flex"
             >
               Contact
               <ArrowDownRight size={16} />

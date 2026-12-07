@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, Code2, Film, LayoutTemplate, Network, Palett
 import { useEffect, useRef, useState } from "react";
 import { GlowBlobs } from "@/components/ui/GlowBlobs";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { capabilities, process, skillFilters, tools } from "@/data/about";
+import { capabilities, process as processSteps, skillFilters, tools } from "@/data/about";
 import { easeOutQuint, maskReveal, stagger } from "@/lib/motion";
 
 const icons = { code: Code2, analysis: Network, layout: LayoutTemplate, film: Film, palette: Palette, workflow: Workflow };
@@ -229,12 +229,12 @@ export function Skills() {
           viewport={{ once: true, amount: 0.15 }}
           className="relative mx-auto mt-5 grid w-fit grid-cols-1 gap-6 sm:mt-8 sm:w-full sm:grid-cols-5 sm:gap-4"
         >
-          {process.map((step, i) => {
+          {processSteps.map((step, i) => {
             const Icon = processIcons[i];
             const start = i * 1.45;
             return (
               <li key={step} className="relative flex items-center gap-4 sm:block">
-                {i < process.length - 1 && (
+                {i < processSteps.length - 1 && (
                   <motion.span
                     aria-hidden
                     className="absolute left-4.5 top-1/2 h-[calc(100%+1.5rem)] w-px origin-top bg-accent/75 shadow-[0_0_9px_var(--accent)] sm:left-6 sm:top-6 sm:h-px sm:w-[calc(100%+1rem)] sm:origin-left"

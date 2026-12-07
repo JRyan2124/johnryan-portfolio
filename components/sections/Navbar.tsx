@@ -1,10 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Download, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useIntro } from "@/components/ui/Intro";
-import { navLinks } from "@/data/profile";
+import { navLinks, profile } from "@/data/profile";
 import { easeOutQuint } from "@/lib/motion";
 
 // Which section is in the middle of the screen right now (for the nav indicator).
@@ -90,6 +90,15 @@ export function Navbar() {
 
         <div className="flex items-center gap-3">
           <a
+            href={profile.cv}
+            download="John_Ryan_CV.pdf"
+            aria-label="Download CV (PDF)"
+            className="group hidden items-center gap-1.5 rounded-full border border-line px-4 py-2 font-mono text-xs uppercase tracking-[0.2em] text-muted transition hover:border-accent hover:text-text sm:inline-flex"
+          >
+            <Download size={14} className="text-accent transition-transform group-hover:translate-y-0.5" />
+            CV
+          </a>
+          <a
             href="#contact"
             className="hidden rounded-full bg-accent px-5 py-2 text-sm font-medium text-bg transition hover:shadow-[var(--accent-glow)] sm:inline-block"
           >
@@ -126,11 +135,23 @@ export function Navbar() {
                 initial={reduce ? false : { opacity: 0, y: -12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: reduce ? 0 : 0.12 + i * 0.045, duration: reduce ? 0 : 0.4, ease: easeOutQuint }}
-                className="font-display text-[clamp(2rem,8svh,3.75rem)] uppercase transition-colors hover:text-accent"
+                className="font-display text-[clamp(1.75rem,5.5svh,3rem)] uppercase transition-colors hover:text-accent"
               >
                 {l.label}
               </motion.a>
             ))}
+            <motion.a
+              href={profile.cv}
+              download="John_Ryan_CV.pdf"
+              onClick={() => setOpen(false)}
+              initial={reduce ? false : { opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: reduce ? 0 : 0.12 + (navLinks.length + 1) * 0.045, duration: reduce ? 0 : 0.4, ease: easeOutQuint }}
+              className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-medium text-bg"
+            >
+              <Download className="size-3.5" />
+              Download CV
+            </motion.a>
           </motion.div>
         )}
       </AnimatePresence>

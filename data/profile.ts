@@ -14,6 +14,8 @@ export const profile = {
   youtubeChannel: "https://www.youtube.com/@filmsbyayan",
   // Total videos produced — more than the ones listed on the site.
   productions: "50+",
+  // Downloadable CV (file lives in public/). Replace the PDF to update it.
+  cv: "/John_Ryan_CV.pdf",
 };
 
 // Cycles in the hero's rolling text.
